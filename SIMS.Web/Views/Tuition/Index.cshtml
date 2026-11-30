@@ -1,0 +1,64 @@
+@model IEnumerable<SIMS.Application.DTOs.TuitionFeeDto>
+@{
+    ViewData["Title"] = "Quản lý Học phí & Tài chính";
+    var list = Model.ToList();
+}
+
+<div class="app-card hoverable mb-4">
+    <div class="card-head">
+        <h2><i class="fa-solid fa-file-invoice-dollar me-2 text-primary"></i>Quản lý học phí toàn trường</h2>
+        <a asp-action="Create" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i> Tạo phiếu thu</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã SV</th>
+                        <th>Họ và tên</th>
+                        <th>Học kỳ</th>
+                        <th>Tổng tiền (VNĐ)</th>
+                        <th>Đã đóng (VNĐ)</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end" style="min-width: 220px;">Cập nhật thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in list)
+                    {
+                        <tr>
+                            <td><strong>@item.StudentCode</strong></td>
+                            <td>@item.StudentName</td>
+                            <td>@item.SemesterName</td>
+                            <td>@item.TotalAmount.ToString("N0") đ</td>
+                            <td>@item.PaidAmount.ToString("N0") đ</td>
+                            <td>
+                                @if (item.IsPaid)
+                                {
+                                    <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-circle-check me-1"></i> Đã hoàn tất</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning-subtle text-warning"><i class="fa-solid fa-hourglass-half me-1"></i> Còn thiếu</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <form asp-action="RecordPayment" method="post" class="d-inline-flex gap-1 justify-content-end align-items-center">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <input type="number" step="1000" min="0" name="paidAmount" value="@item.PaidAmount" class="form-control form-control-sm text-end fw-semibold" style="width: 150px;" title="Nhập số tiền đã đóng" />
+                                    <button type="submit" class="btn btn-sm btn-primary" title="Lưu số tiền"><i class="fa-solid fa-floppy-disk"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    @if (!list.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Chưa có bản ghi học phí nào trong hệ thống.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIMS Academic Portal</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('sims-theme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body-page">
+    <div class="auth-layout">
+        <section class="auth-hero d-none d-lg-flex">
+            <span class="auth-orb a1"></span>
+            <span class="auth-orb a2"></span>
+            <div class="auth-grid-overlay"></div>
+            <div class="auth-hero-inner">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <span class="hero-pill"><span class="hero-pill-dot"></span> SIMS Academic 5.0</span>
+                </div>
+                <h2>SIMS <span class="grad">Academic Intelligence</span></h2>
+                <p>Nền tảng quản trị đại học số thế hệ mới — kết nối đồng bộ Phòng Đào tạo, Giảng viên và Sinh viên trên một không gian trực quan duy nhất.</p>
+                <ul class="auth-hero-list">
+                    <li><i class="fa-solid fa-layer-group"></i> Quản trị học vụ, khoa đào tạo &amp; học kỳ tập trung</li>
+                    <li><i class="fa-solid fa-bolt"></i> Đăng ký học phần &amp; chấm điểm tự động quy đổi CPA</li>
+                    <li><i class="fa-solid fa-chart-pie"></i> Phân tích biểu đồ trực quan theo thời gian thực</li>
+                </ul>
+                <div class="auth-mini-stats">
+                    <div><strong>12K+</strong><span>Sinh viên</span></div>
+                    <div><strong>350+</strong><span>Giảng viên</span></div>
+                    <div><strong>99.8%</strong><span>Uptime</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-top-controls">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-sm btn-light">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Trang chủ
+                </a>
+                <button class="icon-button theme-toggle-btn" type="button" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối">
+                    <i class="fa-solid fa-moon theme-icon-dark"></i>
+                    <i class="fa-solid fa-sun theme-icon-light"></i>
+                </button>
+            </div>
+            <div class="auth-panel-inner">
+                @RenderBody()
+            </div>
+        </section>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

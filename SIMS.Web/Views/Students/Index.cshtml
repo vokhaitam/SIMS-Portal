@@ -1,0 +1,88 @@
+@model IEnumerable<SIMS.Application.DTOs.StudentDto>
+@{
+    ViewData["Title"] = "Quản lý Sinh viên";
+    var departments = ViewBag.Departments as IEnumerable<SIMS.Domain.Entities.Department> ?? Enumerable.Empty<SIMS.Domain.Entities.Department>();
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Hồ sơ người học</span>
+        <h1>Quản lý <span class="hl">Sinh viên</span></h1>
+        <p>Theo dõi hồ sơ cá nhân, đơn vị khoa đào tạo và thông tin liên hệ của sinh viên.</p>
+    </div>
+    <div class="heading-actions">
+        <form asp-action="ExportStudentsCsv" method="post" class="d-inline me-2">
+            <button type="submit" class="btn btn-outline-secondary">
+                <i class="fa-solid fa-file-excel me-2 text-success"></i>Xuất Excel / CSV
+            </button>
+        </form>
+        <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-user-plus me-2"></i>Thêm sinh viên</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã SV, họ tên hoặc email..." data-filter-table="#studentTable">
+    </div>
+    <select class="form-select" data-filter-select="#studentTable">
+        <option value="">Tất cả khoa đào tạo</option>
+        @foreach (var department in departments)
+        {
+            <option value="@department.Id">@department.Name</option>
+        }
+    </select>
+    <span class="result-count">@Model.Count() sinh viên</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="studentTable">
+            <thead>
+                <tr>
+                    <th>Mã SV</th>
+                    <th>Họ và tên</th>
+                    <th>Khoa đào tạo</th>
+                    <th>Email liên hệ</th>
+                    <th>Ngày sinh</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                var initial = !string.IsNullOrEmpty(item.FirstName) ? item.FirstName.Substring(0, 1).ToUpperInvariant() : "S";
+                <tr data-department="@item.DepartmentId">
+                    <td><span class="code-badge">@item.StudentId</span></td>
+                    <td>
+                        <div class="row-user">
+                            <span class="row-avatar">@initial</span>
+                            <div>
+                                <div class="fw-bold text-dark">@item.FirstName @item.LastName</div>
+                                <small class="text-muted">Đang theo học</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="dept-pill"><i class="fa-solid fa-building-columns"></i>@item.DepartmentName</span></td>
+                    <td>
+                        <span class="email-cell"><i class="fa-regular fa-envelope me-1 text-muted"></i>@item.Email</span>
+                    </td>
+                    <td><span class="date-cell"><i class="fa-regular fa-calendar me-1 text-muted"></i>@item.DateOfBirth.ToString("dd/MM/yyyy")</span></td>
+                    <td class="text-end">
+                        <div class="action-group">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>Sửa
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa sinh viên @item.FirstName @item.LastName (@item.StudentId)?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa sinh viên">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

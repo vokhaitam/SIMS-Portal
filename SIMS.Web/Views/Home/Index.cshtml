@@ -1,0 +1,636 @@
+@using SIMS.Application.DTOs
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    var stats = ViewBag.Stats as DashboardStatsDto;
+    var departments = (ViewBag.Departments as IEnumerable<DepartmentDto>)?.ToList() ?? new List<DepartmentDto>();
+    var facultyDashboard = ViewBag.FacultyDashboard as FacultyDashboardDto;
+    var studentDashboard = ViewBag.StudentDashboard as StudentDashboardDto;
+    var studentGrades = (ViewBag.StudentGrades as IEnumerable<MyGradeDto>)?.ToList() ?? new List<MyGradeDto>();
+}
+
+<div class="hero-panel">
+    <span class="hero-orb o1"></span>
+    <span class="hero-orb o2"></span>
+    <div class="hero-top">
+        <div>
+            <span class="hero-pill">
+                <span class="hero-pill-dot"></span>
+                @(User.IsInRole("Administrator") ? "Cổng Quản trị Đào tạo · SIMS 5.0" : User.IsInRole("Faculty") ? "Cổng Giảng viên · SIMS 5.0" : User.IsInRole("Student") ? "Cổng Sinh viên · SIMS 5.0" : "SIMS Academic Intelligence 5.0")
+            </span>
+            <h2>Hệ thống Quản lý Sinh viên &amp; Học vụ Thông minh</h2>
+            <p>Quản trị đào tạo, phân công giảng dạy, đăng ký tín chỉ và phân tích kết quả học tập trực quan theo thời gian thực.</p>
+        </div>
+        <div class="hero-actions">
+            @if (stats != null)
+            {
+                <a class="btn btn-light" asp-controller="Students" asp-action="Index"><i class="fa-solid fa-user-graduate me-2"></i>Quản lý Sinh viên</a>
+                <a class="btn btn-ghost" asp-controller="Courses" asp-action="Index"><i class="fa-solid fa-book-open me-2"></i>Quản lý Môn học</a>
+            }
+            else if (facultyDashboard != null)
+            {
+                <a class="btn btn-light" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-chalkboard-user me-2"></i>Lớp đang phụ trách</a>
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn me-2"></i>Thông báo</a>
+            }
+            else if (studentDashboard != null)
+            {
+                <a class="btn btn-light" asp-controller="StudentPortal" asp-action="Registration"><i class="fa-solid fa-file-signature me-2"></i>Đăng ký môn học</a>
+                <a class="btn btn-ghost" asp-controller="StudentPortal" asp-action="MyGrades"><i class="fa-solid fa-chart-simple me-2"></i>Xem bảng điểm</a>
+            }
+            else
+            {
+                <a class="btn btn-light" asp-area="Identity" asp-page="/Account/Login"><i class="fa-solid fa-right-to-bracket me-2"></i>Đăng nhập hệ thống</a>
+            }
+        </div>
+    </div>
+
+    <div class="hero-footer-bar">
+        <span class="hero-date"><i class="fa-regular fa-calendar-check"></i> Học kỳ hiện tại · @DateTime.Now.ToString("dd/MM/yyyy")</span>
+        @if (stats != null)
+        {
+            <div class="hero-stats">
+                <div class="hero-stat-pill"><strong data-count="@stats.TotalStudents">0</strong><span>Sinh viên</span></div>
+                <div class="hero-stat-pill"><strong data-count="@stats.TotalFaculties">0</strong><span>Giảng viên</span></div>
+                <div class="hero-stat-pill"><strong data-count="@stats.TotalCourses">0</strong><span>Môn học</span></div>
+                <div class="hero-stat-pill"><strong data-count="@stats.ActiveEnrollments">0</strong><span>Lượt đăng ký</span></div>
+            </div>
+        }
+    </div>
+</div>
+
+@if (stats != null)
+{
+    <div class="stat-grid">
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#6366f1,#a855f7);--blob:#eef0ff">
+            <div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-user-graduate"></i></div><span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Đang theo học</span></div>
+            <div class="stat-label">Tổng số sinh viên</div>
+            <div class="stat-value" data-count="@stats.TotalStudents">0</div>
+            <div class="stat-note">Hồ sơ đang hoạt động toàn trường</div>
+        </div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#38bdf8,#2563eb);--blob:#e0f2fe">
+            <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-book-open"></i></div><span class="trend up"><i class="fa-solid fa-layer-group"></i> Học kỳ mở</span></div>
+            <div class="stat-label">Học phần &amp; Môn học</div>
+            <div class="stat-value" data-count="@stats.TotalCourses">0</div>
+            <div class="stat-note">Đang mở đăng ký trong học kỳ</div>
+        </div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#34d399,#059669);--blob:#dcfce7">
+            <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-chalkboard-user"></i></div><span class="trend up"><i class="fa-solid fa-circle-check"></i> Cơ hữu</span></div>
+            <div class="stat-label">Đội ngũ giảng viên</div>
+            <div class="stat-value" data-count="@stats.TotalFaculties">0</div>
+            <div class="stat-note">Đang tham gia giảng dạy</div>
+        </div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#fbbf24,#ea580c);--blob:#fef3c7">
+            <div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-building-columns"></i></div><span class="trend flat"><i class="fa-solid fa-sitemap"></i> @stats.TotalDepartments khoa</span></div>
+            <div class="stat-label">Lượt đăng ký học phần</div>
+            <div class="stat-value" data-count="@stats.ActiveEnrollments">0</div>
+            <div class="stat-note">Thuộc @stats.TotalDepartments khoa đào tạo chuyên ngành</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-bolt"></i>Phân hệ quản trị nhanh (Bento Dock)</h2>
+                <span class="status-badge violet"><i class="fa-solid fa-wand-magic-sparkles"></i> Thao tác nhanh</span>
+            </div>
+            <div class="card-body">
+                <div class="quick-grid">
+                    <a class="quick-action qa-1" asp-controller="Students" asp-action="Index">
+                        <i class="fa-solid fa-user-graduate"></i>
+                        <span><strong>Quản lý Sinh viên</strong><small>Hồ sơ, mã SV &amp; phân khoa</small></span>
+                    </a>
+                    <a class="quick-action qa-2" asp-controller="AdminPortal" asp-action="Faculties">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                        <span><strong>Quản lý Giảng viên</strong><small>Danh sách học hàm &amp; bộ môn</small></span>
+                    </a>
+                    <a class="quick-action qa-3" asp-controller="AdminPortal" asp-action="Departments">
+                        <i class="fa-solid fa-building-columns"></i>
+                        <span><strong>Quản lý Khoa đào tạo</strong><small>Cơ cấu tổ chức &amp; thống kê</small></span>
+                    </a>
+                    <a class="quick-action qa-4" asp-controller="Courses" asp-action="Index">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span><strong>Quản lý Môn học</strong><small>Tín chỉ &amp; phân công giảng dạy</small></span>
+                    </a>
+                    <a class="quick-action qa-6" asp-controller="Semesters" asp-action="Index">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        <span><strong>Quản lý Học kỳ</strong><small>Đóng/mở kỳ đăng ký học phần</small></span>
+                    </a>
+                    <a class="quick-action qa-5" asp-controller="Announcements" asp-action="Index">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span><strong>Thông báo Hệ thống</strong><small>Phát thông báo &amp; ghim tin</small></span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-gauge-high"></i>Chỉ số vận hành đào tạo</h2>
+                <span class="status-badge success">Hoạt động tối ưu</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div class="metric-row mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small fw-semibold"><i class="fa-solid fa-book text-primary me-1"></i>Môn học đang triển khai</span>
+                        <strong class="small">@stats.TotalCourses học phần</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@Math.Min(100, Math.Max(20, stats.TotalCourses * 15))%"></span></div>
+                </div>
+                <div class="metric-row mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small fw-semibold"><i class="fa-solid fa-file-signature text-success me-1"></i>Lượt đăng ký tín chỉ</span>
+                        <strong class="small">@stats.ActiveEnrollments lượt</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@Math.Min(100, Math.Max(25, stats.ActiveEnrollments * 5))%"></span></div>
+                </div>
+                <div class="metric-row mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small fw-semibold"><i class="fa-solid fa-chalkboard-user text-info me-1"></i>Tỷ lệ Giảng viên / Khoa</span>
+                        <strong class="small">@stats.TotalFaculties giảng viên</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@Math.Min(100, Math.Max(30, stats.TotalFaculties * 18))%"></span></div>
+                </div>
+                <div class="metric-row">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted small fw-semibold"><i class="fa-solid fa-building-columns text-warning me-1"></i>Khoa chuyên môn</span>
+                        <strong class="small">@stats.TotalDepartments đơn vị</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@Math.Min(100, Math.Max(30, stats.TotalDepartments * 25))%"></span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento-charts-grid">
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-column"></i>Phân bổ quy mô theo Khoa đào tạo</h2>
+                <span class="status-badge info">Dữ liệu thời gian thực</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="adminDeptChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-pie"></i>Tương quan hệ sinh thái học thuật</h2>
+                <span class="status-badge violet">Toàn trường</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="adminEcosystemChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento-charts-grid mt-4">
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-pie"></i>Phân bố điểm số toàn trường (A, B, C, D, F)</h2>
+                <span class="status-badge success">Thống kê điểm</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="adminGradeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-line"></i>Lượt đăng ký theo Học kỳ</h2>
+                <span class="status-badge info">Tín chỉ học kỳ</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="adminSemesterChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (facultyDashboard != null)
+{
+    <div class="stat-grid">
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#6366f1,#a855f7)"><div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-chalkboard-user"></i></div><span class="trend flat"><i class="fa-solid fa-building-columns"></i> @facultyDashboard.DepartmentName</span></div><div class="stat-label">Lớp đang dạy</div><div class="stat-value" data-count="@facultyDashboard.TeachingCourseCount">0</div><div class="stat-note">Khoa @facultyDashboard.DepartmentName</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#38bdf8,#2563eb)"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-users"></i></div><span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Đang học</span></div><div class="stat-label">Tổng sinh viên</div><div class="stat-value" data-count="@facultyDashboard.StudentCount">0</div><div class="stat-note">Trong các lớp phụ trách</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#34d399,#059669)"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><span class="trend up"><i class="fa-solid fa-check"></i> Hoàn tất</span></div><div class="stat-label">Đã chấm điểm</div><div class="stat-value" data-count="@facultyDashboard.GradedStudentCount">0</div><div class="stat-note">Sinh viên đã có điểm tổng kết</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#fbbf24,#ea580c)"><div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-hourglass-half"></i></div><span class="trend flat"><i class="fa-solid fa-clock"></i> Cần xử lý</span></div><div class="stat-label">Chờ nhập điểm</div><div class="stat-value" data-count="@facultyDashboard.PendingGradeCount">0</div><div class="stat-note">Sinh viên chưa có điểm</div></div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="app-card hoverable">
+            <div class="card-head"><h2><i class="fa-solid fa-school"></i>Lớp học đang phụ trách</h2><a asp-controller="Faculty" asp-action="Index" class="btn btn-sm btn-primary">Xem đầy đủ</a></div>
+            <div class="card-body">
+                <p class="text-muted mb-3">Giảng viên: <strong>@facultyDashboard.FullName</strong> · Mã GV: <span class="code-badge">@facultyDashboard.FacultyId</span></p>
+                <div class="quick-grid">
+                    <a class="quick-action qa-1" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-school"></i><span><strong>Danh sách lớp dạy</strong><small>Xem sĩ số &amp; danh sách SV</small></span></a>
+                    <a class="quick-action qa-5" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-pen-to-square"></i><span><strong>Nhập điểm học phần</strong><small>Cập nhật điểm quá trình &amp; thi</small></span></a>
+                </div>
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small text-muted fw-semibold">Tiến độ hoàn thành nhập điểm học kỳ</span>
+                        <strong class="small">@facultyDashboard.GradedStudentCount / @(facultyDashboard.GradedStudentCount + facultyDashboard.PendingGradeCount) sinh viên</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@(facultyDashboard.GradedStudentCount + facultyDashboard.PendingGradeCount == 0 ? 0 : facultyDashboard.GradedStudentCount * 100 / (facultyDashboard.GradedStudentCount + facultyDashboard.PendingGradeCount))%"></span></div>
+                </div>
+            </div>
+        </div>
+        <div class="app-card hoverable">
+            <div class="card-head"><h2><i class="fa-solid fa-chart-pie"></i>Biểu đồ tiến độ chấm điểm</h2></div>
+            <div class="card-body">
+                <div class="chart-container" style="min-height:210px">
+                    <canvas id="facultyProgressChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (studentDashboard != null)
+{
+    <div class="stat-grid">
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#6366f1,#a855f7)"><div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-book-open"></i></div><span class="trend flat"><i class="fa-solid fa-building-columns"></i> @studentDashboard.DepartmentName</span></div><div class="stat-label">Môn đã đăng ký</div><div class="stat-value" data-count="@studentDashboard.EnrolledCourseCount">0</div><div class="stat-note">Khoa @studentDashboard.DepartmentName</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#34d399,#059669)"><div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><span class="trend up"><i class="fa-solid fa-check"></i> Đã hoàn thành</span></div><div class="stat-label">Môn đã có điểm</div><div class="stat-value" data-count="@studentDashboard.CompletedCourseCount">0</div><div class="stat-note">Đã công bố điểm tổng kết</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#38bdf8,#2563eb)"><div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-award"></i></div><span class="trend up"><i class="fa-solid fa-arrow-trend-up"></i> Tích lũy</span></div><div class="stat-label">Tín chỉ tích lũy</div><div class="stat-value" data-count="@studentDashboard.EarnedCredits">0</div><div class="stat-note">Tính các học phần đạt (&ge; 5.0)</div></div>
+        <div class="stat-card" style="--bar:linear-gradient(90deg,#fbbf24,#ea580c)"><div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-chart-line"></i></div><span class="trend flat"><i class="fa-solid fa-id-badge"></i> @studentDashboard.StudentId</span></div><div class="stat-label">Điểm trung bình (CPA)</div><div class="stat-value">@(studentDashboard.AverageGrade?.ToString("0.00") ?? "—")</div><div class="stat-note">Mã sinh viên: @studentDashboard.StudentId</div></div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="app-card hoverable">
+            <div class="card-head"><h2><i class="fa-solid fa-graduation-cap"></i>Tiện ích học tập cá nhân</h2><span class="status-badge success">Học kỳ hiện tại</span></div>
+            <div class="card-body">
+                <div class="quick-grid">
+                    <a class="quick-action qa-4" asp-controller="StudentPortal" asp-action="Registration"><i class="fa-solid fa-file-signature"></i><span><strong>Đăng ký môn học</strong><small>Môn mở thuộc khoa @studentDashboard.DepartmentName</small></span></a>
+                    <a class="quick-action qa-2" asp-controller="StudentPortal" asp-action="MyGrades"><i class="fa-solid fa-chart-simple"></i><span><strong>Xem bảng điểm</strong><small>Tra cứu điểm &amp; tín chỉ tích lũy</small></span></a>
+                    <a class="quick-action qa-1" asp-controller="StudentPortal" asp-action="Profile"><i class="fa-solid fa-id-card"></i><span><strong>Hồ sơ sinh viên</strong><small>Thông tin cá nhân &amp; ảnh đại diện</small></span></a>
+                    <a class="quick-action qa-5" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn"></i><span><strong>Thông báo học vụ</strong><small>Tin tức từ Phòng Đào tạo</small></span></a>
+                </div>
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small text-muted fw-semibold">Tỷ lệ môn đã hoàn thành điểm tổng kết</span>
+                        <strong class="small">@studentDashboard.CompletedCourseCount / @studentDashboard.EnrolledCourseCount môn học</strong>
+                    </div>
+                    <div class="progress-thin"><span style="width:@(studentDashboard.EnrolledCourseCount == 0 ? 0 : studentDashboard.CompletedCourseCount * 100 / studentDashboard.EnrolledCourseCount)%"></span></div>
+                </div>
+            </div>
+        </div>
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-column"></i>Biểu đồ kết quả các môn học</h2>
+                <a asp-controller="StudentPortal" asp-action="MyGrades" class="btn btn-sm btn-light">Chi tiết</a>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="min-height:215px">
+                    <canvas id="studentOverviewChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else if (User.IsInRole("Student"))
+{
+    <div class="app-card mt-4">
+        <div class="card-head">
+            <h2><i class="fa-solid fa-triangle-exclamation"></i>Chưa có hồ sơ sinh viên</h2>
+        </div>
+        <div class="card-body">
+            <p class="text-muted">Tài khoản của bạn chưa được liên kết với hồ sơ sinh viên trong hệ thống.</p>
+            <p class="text-muted">Vui lòng liên hệ <strong>Phòng Đào tạo</strong> để được hỗ trợ cập nhật hồ sơ.</p>
+            <div class="quick-grid mt-3">
+                <a class="quick-action qa-1" asp-controller="StudentPortal" asp-action="Profile">
+                    <i class="fa-solid fa-id-card"></i><span><strong>Xem hồ sơ</strong><small>Kiểm tra thông tin tài khoản</small></span>
+                </a>
+                <a class="quick-action qa-2" asp-controller="StudentPortal" asp-action="MyGrades">
+                    <i class="fa-solid fa-chart-simple"></i><span><strong>Bảng điểm</strong><small>Xem kết quả học tập</small></span>
+                </a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="portal-showcase-grid">
+        <div class="app-card hoverable portal-role-card">
+            <div class="portal-role-icon purple"><i class="fa-solid fa-user-shield"></i></div>
+            <h3>Phân hệ Quản trị viên</h3>
+            <p>Quản lý toàn diện danh mục Khoa, Hồ sơ Sinh viên, Đội ngũ Giảng viên, Học kỳ và Phân công học phần.</p>
+            <ul class="portal-feature-list">
+                <li><i class="fa-solid fa-check"></i> Quản lý hồ sơ Sinh viên &amp; Giảng viên</li>
+                <li><i class="fa-solid fa-check"></i> Thiết lập Khoa, Học kỳ &amp; Môn học</li>
+                <li><i class="fa-solid fa-check"></i> Biểu đồ phân tích quy mô thời gian thực</li>
+            </ul>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary w-100 mt-auto">Đăng nhập Quản trị <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="app-card hoverable portal-role-card">
+            <div class="portal-role-icon blue"><i class="fa-solid fa-chalkboard-user"></i></div>
+            <h3>Phân hệ Giảng viên</h3>
+            <p>Theo dõi danh sách các lớp học phần được phân công, quản lý sĩ số và nhập điểm trực tuyến.</p>
+            <ul class="portal-feature-list">
+                <li><i class="fa-solid fa-check"></i> Tra cứu danh sách lớp &amp; sinh viên đăng ký</li>
+                <li><i class="fa-solid fa-check"></i> Nhập điểm tổng kết &amp; tự động quy đổi điểm chữ</li>
+                <li><i class="fa-solid fa-check"></i> Xuất và in bảng điểm lớp học phần</li>
+            </ul>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary w-100 mt-auto">Đăng nhập Giảng viên <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+
+        <div class="app-card hoverable portal-role-card">
+            <div class="portal-role-icon green"><i class="fa-solid fa-user-graduate"></i></div>
+            <h3>Phân hệ Sinh viên</h3>
+            <p>Cổng thông tin cá nhân hóa giúp sinh viên đăng ký tín chỉ, cập nhật hồ sơ và theo dõi biểu đồ CPA.</p>
+            <ul class="portal-feature-list">
+                <li><i class="fa-solid fa-check"></i> Đăng ký &amp; hủy học phần trong học kỳ</li>
+                <li><i class="fa-solid fa-check"></i> Biểu đồ bảng điểm chi tiết, xếp loại &amp; CPA</li>
+                <li><i class="fa-solid fa-check"></i> Quản lý thông tin hồ sơ &amp; ảnh đại diện</li>
+            </ul>
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary w-100 mt-auto">Đăng nhập Sinh viên <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+    </div>
+}
+
+@{
+    var announcements = ViewBag.Announcements as IEnumerable<SIMS.Application.DTOs.AnnouncementDto>;
+}
+@if (User.Identity?.IsAuthenticated == true && announcements != null && announcements.Any())
+{
+    <div class="app-card hoverable mt-4">
+        <div class="card-head">
+            <h2><i class="fa-solid fa-bullhorn"></i>Thông báo học vụ mới nhất</h2>
+            <a asp-controller="Home" asp-action="Announcements" class="btn btn-sm btn-light">Xem tất cả <i class="fa-solid fa-arrow-right ms-1"></i></a>
+        </div>
+        <div class="card-body">
+            <div class="d-flex flex-column gap-3">
+                @foreach (var ann in announcements.Take(3))
+                {
+                    <div class="announcement-item @(ann.IsPinned ? "pinned" : "")">
+                        <div class="d-flex justify-content-between align-items-center mb-1 flex-wrap gap-2">
+                            <strong class="text-dark d-flex align-items-center gap-2">
+                                @if (ann.IsPinned)
+                                {
+                                    <span class="status-badge warning"><i class="fa-solid fa-thumbtack"></i> Quan trọng</span>
+                                }
+                                <span>@ann.Title</span>
+                            </strong>
+                            <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>@ann.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</small>
+                        </div>
+                        <p class="mb-0 small text-muted">@ann.Content</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (typeof Chart === 'undefined') return;
+
+    function getThemeColors() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return {
+            text: isDark ? '#cbd5e1' : '#475569',
+            grid: isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(226, 232, 240, 0.8)'
+        };
+    }
+
+    const chartInstances = [];
+
+    @if (stats != null)
+    {
+        var deptLabels = JsonSerializer.Serialize(departments.Select(d => d.Code));
+        var deptStudents = JsonSerializer.Serialize(departments.Select(d => d.StudentCount));
+        var deptFaculties = JsonSerializer.Serialize(departments.Select(d => d.FacultyCount));
+        var deptCourses = JsonSerializer.Serialize(departments.Select(d => d.CourseCount));
+        <text>
+        const deptCtx = document.getElementById('adminDeptChart');
+        if (deptCtx) {
+            const c = getThemeColors();
+            chartInstances.push(new Chart(deptCtx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(deptLabels),
+                    datasets: [
+                        {
+                            label: 'Sinh viên',
+                            data: @Html.Raw(deptStudents),
+                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Môn học',
+                            data: @Html.Raw(deptCourses),
+                            backgroundColor: 'rgba(168, 85, 247, 0.82)',
+                            borderRadius: 8
+                        },
+                        {
+                            label: 'Giảng viên',
+                            data: @Html.Raw(deptFaculties),
+                            backgroundColor: 'rgba(16, 185, 129, 0.82)',
+                            borderRadius: 8
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: c.text, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: c.text }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: c.text, precision: 0 }, grid: { color: c.grid } }
+                    }
+                }
+            }));
+        }
+
+        const ecoCtx = document.getElementById('adminEcosystemChart');
+        if (ecoCtx) {
+            const c = getThemeColors();
+            chartInstances.push(new Chart(ecoCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sinh viên', 'Lượt đăng ký', 'Môn học', 'Giảng viên'],
+                    datasets: [{
+                        data: [@stats.TotalStudents, @stats.ActiveEnrollments, @stats.TotalCourses, @stats.TotalFaculties],
+                        backgroundColor: ['#6366f1', '#a855f7', '#0ea5e9', '#10b981'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: c.text, padding: 16, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    }
+                }
+            }));
+        }
+
+        const analytics = @Html.Raw(JsonSerializer.Serialize(ViewBag.DashboardAnalytics as AdminDashboardAnalyticsDto ?? new AdminDashboardAnalyticsDto()));
+        const gradeCtx = document.getElementById('adminGradeChart');
+        if (gradeCtx && analytics.GradeDistribution) {
+            const c = getThemeColors();
+            const gd = analytics.GradeDistribution;
+            chartInstances.push(new Chart(gradeCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Điểm A (≥ 8.5)', 'Điểm B (7.0 - 8.4)', 'Điểm C (5.5 - 6.9)', 'Điểm D (4.0 - 5.4)', 'Điểm F (&lt; 4.0)'],
+                    datasets: [{
+                        data: [gd.countA, gd.countB, gd.countC, gd.countD, gd.countF],
+                        backgroundColor: ['#10b981', '#38bdf8', '#6366f1', '#f59e0b', '#ef4444'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: c.text, padding: 12, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    }
+                }
+            }));
+        }
+
+        const semCtx = document.getElementById('adminSemesterChart');
+        if (semCtx && analytics.SemesterEnrollmentCounts) {
+            const c = getThemeColors();
+            const semData = analytics.SemesterEnrollmentCounts;
+            chartInstances.push(new Chart(semCtx, {
+                type: 'bar',
+                data: {
+                    labels: semData.map(s => s.semesterName),
+                    datasets: [{
+                        label: 'Lượt đăng ký học phần',
+                        data: semData.map(s => s.enrollmentCount),
+                        backgroundColor: 'rgba(56, 189, 248, 0.85)',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: c.text, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: c.text }, grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { color: c.text, precision: 0 }, grid: { color: c.grid } }
+                    }
+                }
+            }));
+        }
+        </text>
+    }
+
+    @if (facultyDashboard != null)
+    {
+        <text>
+        const facCtx = document.getElementById('facultyProgressChart');
+        if (facCtx) {
+            const c = getThemeColors();
+            chartInstances.push(new Chart(facCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Đã chấm điểm', 'Chờ nhập điểm'],
+                    datasets: [{
+                        data: [@facultyDashboard.GradedStudentCount, @facultyDashboard.PendingGradeCount],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '68%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: c.text, padding: 14, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    }
+                }
+            }));
+        }
+        </text>
+    }
+
+    @if (studentDashboard != null)
+    {
+        var gradedCourses = studentGrades.Where(g => g.Grade.HasValue).ToList();
+        var sLabels = JsonSerializer.Serialize(gradedCourses.Select(g => g.CourseCode));
+        var sValues = JsonSerializer.Serialize(gradedCourses.Select(g => g.Grade!.Value));
+        <text>
+        const stuCtx = document.getElementById('studentOverviewChart');
+        if (stuCtx) {
+            const c = getThemeColors();
+            const labels = @Html.Raw(sLabels);
+            const values = @Html.Raw(sValues);
+            if (labels.length > 0) {
+                chartInstances.push(new Chart(stuCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Điểm tổng kết (Thang 10)',
+                            data: values,
+                            backgroundColor: 'rgba(99, 102, 241, 0.85)',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { labels: { color: c.text, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                        },
+                        scales: {
+                            x: { ticks: { color: c.text }, grid: { display: false } },
+                            y: { min: 0, max: 10, ticks: { color: c.text }, grid: { color: c.grid } }
+                        }
+                    }
+                }));
+            } else {
+                chartInstances.push(new Chart(stuCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Đã có điểm', 'Đang theo học'],
+                        datasets: [{
+                            data: [@studentDashboard.CompletedCourseCount, Math.max(1, @(studentDashboard.EnrolledCourseCount - studentDashboard.CompletedCourseCount))],
+                            backgroundColor: ['#10b981', '#6366f1'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '66%',
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: c.text, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                        }
+                    }
+                }));
+            }
+        }
+        </text>
+    }
+
+    window.addEventListener('sims:themechange', function () {
+        const c = getThemeColors();
+        chartInstances.forEach(function (ch) {
+            if (ch.options.plugins?.legend?.labels) {
+                ch.options.plugins.legend.labels.color = c.text;
+            }
+            if (ch.options.scales?.x?.ticks) ch.options.scales.x.ticks.color = c.text;
+            if (ch.options.scales?.y?.ticks) ch.options.scales.y.ticks.color = c.text;
+            if (ch.options.scales?.y?.grid) ch.options.scales.y.grid.color = c.grid;
+            ch.update();
+        });
+    });
+});
+</script>
+}

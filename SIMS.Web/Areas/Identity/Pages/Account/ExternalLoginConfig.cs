@@ -1,0 +1,36 @@
+namespace SIMS.Web.Areas.Identity.Pages.Account;
+
+/// <summary>
+/// Holds static configuration flags resolved at startup so Razor Pages can read them
+/// without going through the configuration provider.
+/// </summary>
+public static class ExternalLoginConfig
+{
+    public static bool IsEnabled { get; private set; }
+
+    public static string DefaultRole { get; private set; } = "Student";
+
+    public static IReadOnlyDictionary<string, string> RoleRules { get; private set; } =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    public static void Configure(IConfiguration configuration)
+    {
+        IsEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientId"])
+                    && !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientSecret"]);
+
+        DefaultRole = configuration["Authentication:Google:DefaultRole"] ?? "Student";
+
+        var rules = configuration.GetSection("Authentication:Google:RoleRules").Get<Dictionary<string, string>>();
+        RoleRules = rules is null
+            ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            : new Dictionary<string, string>(rules, StringComparer.OrdinalIgnoreCase);
+    }
+
+    public static string ResolveRole(string email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return DefaultRole;
+        return RoleRules.TryGetValue(email, out var role) && !string.IsNullOrWhiteSpace(role)
+            ? role
+            : DefaultRole;
+    }
+}

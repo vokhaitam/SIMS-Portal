@@ -1,0 +1,36 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
+using SIMS.Application.DTOs;
+using SIMS.Application.Interfaces;
+using SIMS.Web.Hubs;
+
+namespace SIMS.Web.Controllers;
+
+[ApiController]
+[Route("api/payment")]
+public class PaymentWebhookController : ControllerBase
+{
+    private readonly ITuitionService _tuitionService;
+    private readonly IHubContext<NotificationHub> _hubContext;
+
+    public PaymentWebhookController(ITuitionService tuitionService, IHubContext<NotificationHub> hubContext)
+    {
+        _tuitionService = tuitionService;
+        _hubContext = hubContext;
+    }
+
+    [HttpPost("webhook")]
+    public async Task<IActionResult> ReceiveWebhook([FromBody] SePayWebhookDto dto)
+    {
+        if (dto == null || string.IsNullOrEmpty(dto.Content))
+            return BadRequest(new { success = false, message = "Invalid webhook payload" });
+
+        var success = await _tuitionService.ProcessWebhookPaymentAsync(dto.Content, dto.TransferAmount);
+        if (success)
+        {
+            await _hubContext.Clients.All.SendAsync("PaymentConfirmed", new { content = dto.Content, amount = dto.TransferAmount });
+        }
+
+        return Ok(new { success = true });
+    }
+}

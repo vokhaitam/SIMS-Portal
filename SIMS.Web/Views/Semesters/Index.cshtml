@@ -1,0 +1,96 @@
+@model IEnumerable<SIMS.Application.DTOs.SemesterDto>
+@{
+    ViewData["Title"] = "Quản lý Học kỳ";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Cấu hình đào tạo</span>
+        <h1>Quản lý <span class="hl">Học kỳ</span></h1>
+        <p>Thiết lập khung thời gian năm học và điều khiển đóng/mở cổng đăng ký học phần.</p>
+    </div>
+    <div class="heading-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Thêm học kỳ mới</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo tên học kỳ hoặc thời gian..." data-filter-table="#semesterTable">
+    </div>
+    <span class="result-count">@Model.Count() học kỳ</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="semesterTable">
+            <thead>
+                <tr>
+                    <th>Tên học kỳ</th>
+                    <th>Ngày bắt đầu</th>
+                    <th>Ngày kết thúc</th>
+                    <th class="text-center">Quy mô đăng ký</th>
+                    <th class="text-center">Trạng thái cổng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="dept-icon-box"><i class="fa-regular fa-calendar-check"></i></span>
+                                <strong class="text-dark">@item.Name</strong>
+                            </div>
+                        </td>
+                        <td><span class="date-cell"><i class="fa-regular fa-calendar me-1 text-muted"></i>@item.StartDate.ToString("dd/MM/yyyy")</span></td>
+                        <td><span class="date-cell"><i class="fa-regular fa-calendar me-1 text-muted"></i>@item.EndDate.ToString("dd/MM/yyyy")</span></td>
+                        <td class="text-center"><span class="credit-pill">@item.EnrollmentCount lượt đăng ký</span></td>
+                        <td class="text-center">
+                            @if (item.IsActive)
+                            {
+                                <span class="status-badge success">Đang mở đăng ký</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge muted">Đã đóng</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="action-group">
+                                @if (!item.IsActive)
+                                {
+                                    <form asp-action="SetActive" asp-route-id="@item.Id" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-soft-primary" title="Kích hoạt mở đăng ký học kỳ này">
+                                            <i class="fa-solid fa-circle-play me-1"></i>Kích hoạt mở
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted fw-semibold px-2"><i class="fa-solid fa-lock-open text-success me-1"></i>Học kỳ hiện hành</span>
+                                }
+                                @if (!item.IsActive && item.EnrollmentCount == 0)
+                                {
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc chắn muốn xóa học kỳ '@item.Name'?">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa học kỳ">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5">Chưa có học kỳ nào được thiết lập.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

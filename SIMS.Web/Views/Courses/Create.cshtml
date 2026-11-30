@@ -1,0 +1,28 @@
+@model SIMS.Application.DTOs.CreateCourseDto
+@{
+    ViewData["Title"] = "Thêm Môn học";
+}
+
+<div class="page-heading"><div><h1>Thêm Môn học</h1><p>Tạo môn học và chọn giảng viên phụ trách.</p></div><a asp-action="Index" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a></div>
+<div class="app-card" style="max-width:960px">
+    <div class="card-head"><h2>Thông tin môn học</h2></div>
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row">
+                <div class="col-md-3 mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" placeholder="PRN211" /><span asp-validation-for="Code" class="text-danger small"></span></div>
+                <div class="col-md-7 mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger small"></span></div>
+                <div class="col-md-2 mb-3"><label asp-for="Credits" class="form-label"></label><input asp-for="Credits" type="number" min="1" max="10" class="form-control" /><span asp-validation-for="Credits" class="text-danger small"></span></div>
+            </div>
+            <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="3"></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label asp-for="DepartmentId" class="form-label"></label><select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments"><option value="">-- Chọn khoa --</option></select><span asp-validation-for="DepartmentId" class="text-danger small"></span></div>
+                <div class="col-md-4 mb-3"><label asp-for="AssignedFacultyId" class="form-label"></label><select asp-for="AssignedFacultyId" class="form-select" asp-items="ViewBag.Faculties"><option value="">-- Chưa phân công --</option></select><span asp-validation-for="AssignedFacultyId" class="text-danger small"></span></div>
+                <div class="col-md-4 mb-3"><label asp-for="PrerequisiteCourseId" class="form-label"></label><select asp-for="PrerequisiteCourseId" class="form-select" asp-items="ViewBag.Prerequisites"><option value="">-- Không có --</option></select><span asp-validation-for="PrerequisiteCourseId" class="text-danger small"></span></div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Lưu môn học</button>
+            <a asp-action="Index" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

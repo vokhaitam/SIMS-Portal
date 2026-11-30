@@ -1,0 +1,41 @@
+@model SIMS.Application.DTOs.MyProfileDto
+@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+
+<div class="page-heading">
+    <div><h1>Hồ sơ <span class="hl">cá nhân</span></h1><p>Thông tin sinh viên và tiến độ học tập.</p></div>
+    <div class="heading-actions"><a asp-action="EditProfile" class="btn btn-primary"><i class="fa-solid fa-pen me-2"></i>Chỉnh sửa hồ sơ</a></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="app-card profile-card">
+            @if (!string.IsNullOrEmpty(Model.ProfileImageUrl))
+            {
+                <img src="@Model.ProfileImageUrl" alt="Avatar" class="profile-avatar-img" />
+            }
+            else
+            {
+                <div class="profile-avatar">@Model.FullName.Substring(0, 1).ToUpperInvariant()</div>
+            }
+            <h3>@Model.FullName</h3>
+            <p>Sinh viên · @Model.DepartmentName</p>
+            <span class="code-badge">Mã SV: @Model.StudentId</span>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="app-card hoverable">
+            <div class="card-head"><h2>Thông tin chi tiết</h2><span class="status-badge success">Đã xác thực</span></div>
+            <div class="card-body">
+                <div class="info-list">
+                    <div class="info-item"><small>Họ và tên</small><strong>@Model.FullName</strong></div>
+                    <div class="info-item"><small>Email tài khoản</small><strong>@Model.Email</strong></div>
+                    <div class="info-item"><small>Khoa</small><strong>@Model.DepartmentName</strong></div>
+                    <div class="info-item"><small>Ngày sinh</small><strong>@Model.DateOfBirth.ToString("dd/MM/yyyy")</strong></div>
+                    <div class="info-item" style="grid-column:1/-1"><small>Địa chỉ</small><strong>@Model.Address</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

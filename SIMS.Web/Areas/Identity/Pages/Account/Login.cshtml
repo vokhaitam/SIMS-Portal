@@ -1,0 +1,104 @@
+@page
+@model LoginModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="auth-card">
+    <div class="auth-head">
+        <span class="auth-mark"><i class="fa-solid fa-graduation-cap"></i></span>
+        <h1>Đăng nhập hệ thống</h1>
+        <p>Chào mừng bạn quay lại với SIMS Academic Portal.</p>
+    </div>
+
+    <div class="auth-body">
+        @if (Model.ErrorMessage != null || TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger app-alert" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i><span>@(Model.ErrorMessage ?? TempData["ErrorMessage"])</span>
+            </div>
+        }
+
+        <form method="post" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" id="loginForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">Email tài khoản</label>
+                <div class="input-icon">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="admin@sims.com" id="loginEmail" />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Mật khẩu</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="current-password" placeholder="••••••••" id="loginPassword" />
+                    <button type="button" class="toggle-password" id="togglePassword" aria-label="Hiện mật khẩu"><i class="fa-regular fa-eye"></i></button>
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <label asp-for="Input.RememberMe" class="form-check small text-muted mb-0">
+                    <input asp-for="Input.RememberMe" class="form-check-input" /> Duy trì đăng nhập
+                </label>
+                <span class="small text-muted">Cổng học vụ 2.0</span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">Đăng nhập ngay <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </form>
+
+        <div class="demo-box">
+            <strong><i class="fa-solid fa-wand-magic-sparkles"></i> Đăng nhập nhanh (Tài khoản Demo)</strong>
+            <div class="demo-quick-grid">
+                <button type="button" class="demo-role-btn" data-email="admin@sims.com" data-pass="Admin@123">
+                    <i class="fa-solid fa-user-shield text-primary"></i>
+                    <span><strong>Quản trị viên</strong><small>admin@sims.com</small></span>
+                </button>
+                <button type="button" class="demo-role-btn" data-email="faculty@sims.com" data-pass="Faculty@123">
+                    <i class="fa-solid fa-chalkboard-user text-info"></i>
+                    <span><strong>Giảng viên</strong><small>faculty@sims.com</small></span>
+                </button>
+                <button type="button" class="demo-role-btn" data-email="student@sims.com" data-pass="Student@123">
+                    <i class="fa-solid fa-user-graduate text-success"></i>
+                    <span><strong>Sinh viên</strong><small>student@sims.com</small></span>
+                </button>
+            </div>
+        </div>
+
+        @if (Model.GoogleEnabled)
+        {
+            <div class="auth-divider"><span>Hoặc tiếp tục với</span></div>
+            <a class="btn btn-google w-100" asp-page="./ExternalLogin" asp-route-provider="Google" asp-route-returnUrl="@Model.ReturnUrl">
+                <i class="fa-brands fa-google"></i> Đăng nhập bằng Google
+            </a>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('togglePassword')?.addEventListener('click', function () {
+    const input = document.getElementById('loginPassword');
+    if (!input) return;
+    input.type = input.type === 'password' ? 'text' : 'password';
+    this.querySelector('i').className = input.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
+});
+
+document.querySelectorAll('.demo-role-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        const emailInput = document.getElementById('loginEmail');
+        const passInput = document.getElementById('loginPassword');
+        if (emailInput && passInput) {
+            emailInput.value = this.dataset.email || '';
+            passInput.value = this.dataset.pass || '';
+            document.getElementById('loginForm')?.submit();
+        }
+    });
+});
+</script>
+}

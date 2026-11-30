@@ -1,0 +1,103 @@
+@model IEnumerable<SIMS.Application.DTOs.AvailableCourseDto>
+@{
+    ViewData["Title"] = "Đăng ký môn học";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Tín chỉ học kỳ</span>
+        <h1>Đăng ký <span class="hl">môn học</span></h1>
+        <p>Danh sách các học phần mở thuộc chuyên ngành khoa của bạn trong học kỳ hiện tại.</p>
+    </div>
+    <span class="status-badge info"><i class="fa-solid fa-graduation-cap"></i> Học kỳ đang mở</span>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã môn, tên môn học hoặc giảng viên..." data-filter-table="#registrationTable">
+    </div>
+    <select class="form-select" id="enrollmentFilter">
+        <option value="">Tất cả trạng thái</option>
+        <option value="registered">Đã đăng ký</option>
+        <option value="available">Chưa đăng ký</option>
+    </select>
+    <span class="result-count">@Model.Count() môn học</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="registrationTable">
+            <thead>
+                <tr>
+                    <th>Mã môn</th>
+                    <th>Tên học phần</th>
+                    <th class="text-center">Tín chỉ</th>
+                    <th>Khoa</th>
+                    <th>Giảng viên phụ trách</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                var rowState = item.IsEnrolled ? "registered" : "available";
+                <tr data-enrollment="@rowState">
+                    <td><span class="code-badge">@item.Code</span></td>
+                    <td class="fw-bold text-dark">@item.Title</td>
+                    <td class="text-center"><span class="credit-pill">@item.Credits TC</span></td>
+                    <td><span class="dept-pill"><i class="fa-solid fa-building-columns"></i>@item.DepartmentName</span></td>
+                    <td>
+                        @if (item.FacultyName == "Chưa phân công")
+                        {
+                            <span class="status-badge muted">Chưa phân công</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge info"><i class="fa-solid fa-chalkboard-user"></i>@item.FacultyName</span>
+                        }
+                    </td>
+                    <td>
+                        @if (item.IsEnrolled)
+                        {
+                            <span class="status-badge success"><i class="fa-solid fa-check"></i>Đã đăng ký</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge warning">Chưa đăng ký</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        @if (item.IsEnrolled)
+                        {
+                            <form asp-action="Drop" method="post" class="d-inline" data-confirm="Bạn có chắc muốn hủy đăng ký học phần @item.Code - @item.Title?">
+                                <input type="hidden" name="courseId" value="@item.CourseId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-xmark me-1"></i>Hủy đăng ký</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="Enroll" method="post" class="d-inline">
+                                <input type="hidden" name="courseId" value="@item.CourseId" />
+                                <button type="submit" class="btn btn-sm btn-primary"><i class="fa-solid fa-plus me-1"></i>Đăng ký học</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('enrollmentFilter')?.addEventListener('change', function () {
+    const value = this.value;
+    document.querySelectorAll('#registrationTable tbody tr').forEach(function (row) {
+        row.style.display = !value || row.dataset.enrollment === value ? '' : 'none';
+    });
+});
+</script>
+}

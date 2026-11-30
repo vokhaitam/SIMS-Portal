@@ -1,0 +1,94 @@
+@model IEnumerable<SIMS.Application.DTOs.TuitionFeeDto>
+@{
+    ViewData["Title"] = "Trạng thái học phí cá nhân";
+    var list = Model.ToList();
+    var totalSum = list.Sum(x => x.TotalAmount);
+    var paidSum = list.Sum(x => x.PaidAmount);
+    var remainingSum = totalSum - paidSum;
+}
+
+<div class="stat-grid mb-4">
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#6366f1,#a855f7)">
+        <div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-file-invoice-dollar"></i></div><span class="trend flat">Tổng học phí</span></div>
+        <div class="stat-label">Tổng học phí phải đóng</div>
+        <div class="stat-value fs-3">@totalSum.ToString("N0") đ</div>
+        <div class="stat-note">Toàn bộ các học kỳ</div>
+    </div>
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#34d399,#059669)">
+        <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><span class="trend up">Đã thanh toán</span></div>
+        <div class="stat-label">Tổng số tiền đã đóng</div>
+        <div class="stat-value fs-3 text-success">@paidSum.ToString("N0") đ</div>
+        <div class="stat-note">Đã được xác nhận</div>
+    </div>
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#fbbf24,#ea580c)">
+        <div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div><span class="trend @(remainingSum > 0 ? "down" : "up")">Còn lại</span></div>
+        <div class="stat-label">Số dư còn nợ</div>
+        <div class="stat-value fs-3 text-danger">@remainingSum.ToString("N0") đ</div>
+        <div class="stat-note">@(remainingSum > 0 ? "Cần thanh toán sớm" : "Đã hoàn tất học phí")</div>
+    </div>
+</div>
+
+<div class="app-card hoverable">
+    <div class="card-head">
+        <h2><i class="fa-solid fa-receipt me-2 text-primary"></i>Chi tiết công nợ học phí theo học kỳ</h2>
+        <span class="status-badge success">Cổng sinh viên</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Học kỳ</th>
+                        <th>Tổng học phí (VNĐ)</th>
+                        <th>Đã thanh toán (VNĐ)</th>
+                        <th>Còn lại (VNĐ)</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày thanh toán gần nhất</th>
+                        <th class="text-end">Thao tác thanh toán</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in list)
+                    {
+                        var rem = item.TotalAmount - item.PaidAmount;
+                        <tr>
+                            <td><strong>@item.SemesterName</strong></td>
+                            <td>@item.TotalAmount.ToString("N0") đ</td>
+                            <td>@item.PaidAmount.ToString("N0") đ</td>
+                            <td class="@(rem > 0 ? "text-danger fw-semibold" : "text-success")">@rem.ToString("N0") đ</td>
+                            <td>
+                                @if (item.IsPaid)
+                                {
+                                    <span class="badge bg-success-subtle text-success"><i class="fa-solid fa-circle-check me-1"></i> Đã hoàn tất</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning-subtle text-warning"><i class="fa-solid fa-hourglass-half me-1"></i> Chưa hoàn tất</span>
+                                }
+                            </td>
+                            <td>@(item.PaymentDate.HasValue ? item.PaymentDate.Value.ToString("dd/MM/yyyy HH:mm") : "—")</td>
+                            <td class="text-end">
+                                @if (!item.IsPaid && rem > 0)
+                                {
+                                    <a asp-action="PayWithQr" asp-route-id="@item.Id" class="btn btn-sm btn-primary">
+                                        <i class="fa-solid fa-qrcode me-1"></i> Quét mã VietQR
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Đã thanh toán</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    @if (!list.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Chưa có thông tin học phí nào được ghi nhận.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

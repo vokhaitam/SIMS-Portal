@@ -1,0 +1,28 @@
+@model SIMS.Application.DTOs.UpdateFacultyDto
+@{
+    ViewData["Title"] = "Chỉnh sửa Giảng viên";
+}
+
+<div class="page-heading"><div><h1>Chỉnh sửa Giảng viên</h1><p>Cập nhật thông tin cá nhân và đơn vị công tác.</p></div><a asp-action="Faculties" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a></div>
+<div class="app-card" style="max-width:920px">
+    <div class="card-head"><h2>Thông tin giảng viên</h2></div>
+    <div class="card-body">
+        <form asp-action="EditFaculty" method="post">
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger small"></span></div>
+                <div class="col-md-6 mb-3"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger small"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" type="email" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+                <div class="col-md-3 mb-3"><label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control" /></div>
+                <div class="col-md-3 mb-3"><label asp-for="HireDate" class="form-label"></label><input asp-for="HireDate" class="form-control" type="date" /></div>
+            </div>
+            <div class="mb-4"><label asp-for="DepartmentId" class="form-label"></label><select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments"></select><span asp-validation-for="DepartmentId" class="text-danger small"></span></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Cập nhật</button>
+            <a asp-action="Faculties" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

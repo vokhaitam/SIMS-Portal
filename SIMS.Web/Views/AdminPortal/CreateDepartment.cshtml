@@ -1,0 +1,22 @@
+@model SIMS.Application.DTOs.CreateDepartmentDto
+@{
+    ViewData["Title"] = "Thêm Khoa";
+}
+
+<div class="page-heading"><div><h1>Thêm Khoa</h1><p>Tạo đơn vị đào tạo mới trong hệ thống.</p></div><a asp-action="Departments" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a></div>
+<div class="app-card" style="max-width:760px">
+    <div class="card-head"><h2>Thông tin khoa</h2></div>
+    <div class="card-body">
+        <form asp-action="CreateDepartment" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" placeholder="VD: SE" /><span asp-validation-for="Code" class="text-danger small"></span></div>
+                <div class="col-md-8 mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" placeholder="Tên khoa" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+            </div>
+            <div class="mb-4"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả chức năng, đơn vị trực thuộc..."></textarea><span asp-validation-for="Description" class="text-danger small"></span></div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Lưu khoa</button>
+            <a asp-action="Departments" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

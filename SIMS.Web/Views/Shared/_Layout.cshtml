@@ -1,0 +1,352 @@
+@using Microsoft.AspNetCore.Identity
+@using SIMS.Domain.Entities
+@inject UserManager<AppUser> UserManager
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SIMS Academic Portal</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('sims-theme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+                if (localStorage.getItem('sims-sidebar-collapsed') === '1') {
+                    document.documentElement.classList.add('sidebar-is-collapsed');
+                }
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="ambient-mesh" aria-hidden="true">
+        <span class="mesh-blob b1"></span>
+        <span class="mesh-blob b2"></span>
+        <span class="mesh-blob b3"></span>
+    </div>
+
+    <div class="app-shell" id="appShell">
+        <aside class="sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <a class="brand" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><i class="fa-solid fa-graduation-cap"></i></span>
+                    <span class="brand-text">
+                        <strong>SIMS</strong>
+                        <small>Academic Intelligence</small>
+                    </span>
+                </a>
+                <button class="sidebar-collapse-btn d-none d-lg-grid" id="sidebarCollapseBtn" type="button" title="Thu gọn / Mở rộng thanh bên">
+                    <i class="fa-solid fa-angles-left"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-scroll">
+                <div class="nav-caption"><span>Không gian chung</span></div>
+                <a class="side-link" asp-controller="Home" asp-action="Index" data-cmd-item="Dashboard Tổng quan" data-cmd-icon="fa-chart-pie">
+                    <i class="fa-solid fa-chart-pie"></i><span>Bảng điều khiển</span>
+                </a>
+
+                @if (User.IsInRole("Administrator"))
+                {
+                    <div class="nav-caption"><span>Quản trị đào tạo</span></div>
+                    <a class="side-link" asp-controller="Students" asp-action="Index" data-cmd-item="Quản lý Sinh viên" data-cmd-icon="fa-user-graduate">
+                        <i class="fa-solid fa-user-graduate"></i><span>Sinh viên</span>
+                    </a>
+                    <a class="side-link" asp-controller="AdminPortal" asp-action="Faculties" data-cmd-item="Quản lý Giảng viên" data-cmd-icon="fa-chalkboard-user">
+                        <i class="fa-solid fa-chalkboard-user"></i><span>Giảng viên</span>
+                    </a>
+                    <a class="side-link" asp-controller="AdminPortal" asp-action="Departments" data-cmd-item="Quản lý Khoa đào tạo" data-cmd-icon="fa-building-columns">
+                        <i class="fa-solid fa-building-columns"></i><span>Khoa đào tạo</span>
+                    </a>
+                    <a class="side-link" asp-controller="Courses" asp-action="Index" data-cmd-item="Quản lý Môn học & Phân công" data-cmd-icon="fa-book-open">
+                        <i class="fa-solid fa-book-open"></i><span>Môn học</span>
+                    </a>
+                    <div class="nav-caption"><span>Vận hành hệ thống</span></div>
+                    <a class="side-link" asp-controller="Semesters" asp-action="Index" data-cmd-item="Quản lý Học kỳ" data-cmd-icon="fa-calendar-days">
+                        <i class="fa-solid fa-calendar-days"></i><span>Học kỳ</span>
+                    </a>
+                    <a class="side-link" asp-controller="Tuition" asp-action="Index" data-cmd-item="Quản lý Học phí" data-cmd-icon="fa-file-invoice-dollar">
+                        <i class="fa-solid fa-file-invoice-dollar"></i><span>Học phí</span>
+                    </a>
+                    <a class="side-link" asp-controller="Announcements" asp-action="Index" data-cmd-item="Quản lý Thông báo hệ thống" data-cmd-icon="fa-bullhorn">
+                        <i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("Faculty"))
+                {
+                    <div class="nav-caption"><span>Giảng dạy &amp; Điểm số</span></div>
+                    <a class="side-link" asp-controller="Faculty" asp-action="Index" data-cmd-item="Lớp học phần đang dạy" data-cmd-icon="fa-chalkboard-user">
+                        <i class="fa-solid fa-chalkboard-user"></i><span>Lớp đang dạy</span>
+                    </a>
+                    <a class="side-link" asp-controller="Attendance" asp-action="Index" data-cmd-item="Điểm danh lớp học phần" data-cmd-icon="fa-clipboard-user">
+                        <i class="fa-solid fa-clipboard-user"></i><span>Điểm danh</span>
+                    </a>
+                    <a class="side-link" asp-controller="Home" asp-action="Announcements" data-cmd-item="Bảng tin Thông báo" data-cmd-icon="fa-bullhorn">
+                        <i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>
+                    </a>
+                }
+
+                @if (User.IsInRole("Student"))
+                {
+                    <div class="nav-caption"><span>Cổng Sinh viên</span></div>
+                    <a class="side-link" asp-controller="StudentPortal" asp-action="Profile" data-cmd-item="Hồ sơ cá nhân sinh viên" data-cmd-icon="fa-id-card">
+                        <i class="fa-solid fa-id-card"></i><span>Hồ sơ cá nhân</span>
+                    </a>
+                    <a class="side-link" asp-controller="StudentPortal" asp-action="Registration" data-cmd-item="Đăng ký môn học tín chỉ" data-cmd-icon="fa-file-signature">
+                        <i class="fa-solid fa-file-signature"></i><span>Đăng ký môn học</span>
+                    </a>
+                    <a class="side-link" asp-controller="StudentPortal" asp-action="MyGrades" data-cmd-item="Bảng điểm & CPA cá nhân" data-cmd-icon="fa-chart-simple">
+                        <i class="fa-solid fa-chart-simple"></i><span>Bảng điểm</span>
+                    </a>
+                    <a class="side-link" asp-controller="Attendance" asp-action="History" data-cmd-item="Lịch sử điểm danh" data-cmd-icon="fa-calendar-check">
+                        <i class="fa-solid fa-calendar-check"></i><span>Điểm danh</span>
+                    </a>
+                    <a class="side-link" asp-controller="Tuition" asp-action="MyTuition" data-cmd-item="Học phí cá nhân" data-cmd-icon="fa-receipt">
+                        <i class="fa-solid fa-receipt"></i><span>Học phí</span>
+                    </a>
+                    <a class="side-link" asp-controller="Home" asp-action="Announcements" data-cmd-item="Bảng tin Thông báo" data-cmd-icon="fa-bullhorn">
+                        <i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>
+                    </a>
+                }
+
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <div class="nav-caption"><span>Tài khoản</span></div>
+                    <a class="side-link" asp-area="Identity" asp-page="/Account/Login" data-cmd-item="Đăng nhập hệ thống" data-cmd-icon="fa-right-to-bracket">
+                        <i class="fa-solid fa-right-to-bracket"></i><span>Đăng nhập cổng</span>
+                    </a>
+                }
+            </div>
+
+            <div class="sidebar-foot">
+                <div class="support-card">
+                    <i class="fa-solid fa-headset"></i>
+                    <div class="support-copy">
+                        <strong>Trung tâm Học vụ 24/7</strong>
+                        <small>hotro@sims.edu.vn · ext 101</small>
+                    </div>
+                </div>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    var currentUser = await UserManager.GetUserAsync(User);
+                    var avatarUrl = currentUser?.ProfileImageUrl;
+                    <div class="user-mini">
+                        @if (!string.IsNullOrEmpty(avatarUrl))
+                        {
+                            <img src="@avatarUrl" alt="Avatar" class="avatar-sm rounded-circle object-fit-cover" style="width: 36px; height: 36px; object-fit: cover;" />
+                        }
+                        else
+                        {
+                            <span class="avatar-sm">@(User.Identity.Name!.Substring(0, 1).ToUpperInvariant())</span>
+                        }
+                        <div class="user-mini-copy">
+                            <strong>@User.Identity.Name</strong>
+                            <small>@(User.IsInRole("Administrator") ? "Quản trị viên" : User.IsInRole("Faculty") ? "Giảng viên" : "Sinh viên")</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        </aside>
+
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="main-area">
+            <header class="topbar">
+                <button class="icon-button d-lg-none" id="sidebarToggle" type="button" aria-label="Mở menu">
+                    <i class="fa-solid fa-bars-staggered"></i>
+                </button>
+
+                <div class="topbar-title">
+                    <div class="topbar-breadcrumb">
+                        <span class="eyebrow">SIMS Academic Portal</span>
+                        <span class="crumb-sep">/</span>
+                        <span class="crumb-current">@ViewData["Title"]</span>
+                    </div>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+
+                <div class="topbar-search d-none d-md-flex" id="topbarSearchWrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="globalSearch" placeholder="Lọc nhanh dữ liệu hoặc nhấn Ctrl + K mở Command..." autocomplete="off" />
+                    <button type="button" class="search-kbd-btn" id="openCmdPaletteBtn" title="Mở bảng điều hướng nhanh (Ctrl + K)">
+                        <kbd class="search-kbd">Ctrl K</kbd>
+                    </button>
+                </div>
+
+                <div class="topbar-actions">
+                    <span class="topbar-date d-none d-xl-inline-flex">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>@DateTime.Now.ToString("dd/MM/yyyy")</span>
+                    </span>
+
+                    <button class="icon-button d-md-none" type="button" id="mobileCmdBtn" title="Tìm kiếm nhanh (Ctrl + K)">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+
+                    <button class="icon-button theme-toggle-btn" type="button" id="themeToggleBtn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ giao diện">
+                        <i class="fa-solid fa-moon theme-icon-dark"></i>
+                        <i class="fa-solid fa-sun theme-icon-light"></i>
+                    </button>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="icon-button" title="Thông báo hệ thống" asp-controller="Home" asp-action="Announcements">
+                            <i class="fa-regular fa-bell"></i>
+                            <span class="notification-dot"></span>
+                        </a>
+                    }
+
+                    <partial name="_LoginPartial" />
+                </div>
+            </header>
+
+            <nav class="QuickNavBar d-lg-none" aria-label="Điều hướng nhanh">
+                <a class="qnav-pill" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a>
+                @if (User.IsInRole("Administrator"))
+                {
+                    <a class="qnav-pill" asp-controller="Students" asp-action="Index"><i class="fa-solid fa-user-graduate"></i><span>Sinh viên</span></a>
+                    <a class="qnav-pill" asp-controller="AdminPortal" asp-action="Faculties"><i class="fa-solid fa-chalkboard-user"></i><span>Giảng viên</span></a>
+                    <a class="qnav-pill" asp-controller="AdminPortal" asp-action="Departments"><i class="fa-solid fa-building-columns"></i><span>Khoa</span></a>
+                    <a class="qnav-pill" asp-controller="Courses" asp-action="Index"><i class="fa-solid fa-book-open"></i><span>Môn học</span></a>
+                    <a class="qnav-pill" asp-controller="Semesters" asp-action="Index"><i class="fa-solid fa-calendar-days"></i><span>Học kỳ</span></a>
+                    <a class="qnav-pill" asp-controller="Announcements" asp-action="Index"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                }
+                @if (User.IsInRole("Faculty"))
+                {
+                    <a class="qnav-pill" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-chalkboard-user"></i><span>Lớp đang dạy</span></a>
+                    <a class="qnav-pill" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                }
+                @if (User.IsInRole("Student"))
+                {
+                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="Profile"><i class="fa-solid fa-id-card"></i><span>Hồ sơ</span></a>
+                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="Registration"><i class="fa-solid fa-file-signature"></i><span>Đăng ký môn</span></a>
+                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="MyGrades"><i class="fa-solid fa-chart-simple"></i><span>Bảng điểm</span></a>
+                    <a class="qnav-pill" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                }
+            </nav>
+
+            <main class="page-content">
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="alert alert-success alert-dismissible fade show app-alert" role="alert">
+                        <span class="alert-icon-box"><i class="fa-solid fa-circle-check"></i></span>
+                        <div class="flex-grow-1">
+                            <strong>Thành công!</strong>
+                            <div>@TempData["SuccessMessage"]</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show app-alert" role="alert">
+                        <span class="alert-icon-box"><i class="fa-solid fa-circle-exclamation"></i></span>
+                        <div class="flex-grow-1">
+                            <strong>Lưu ý!</strong>
+                            <div>@TempData["ErrorMessage"]</div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                }
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>© @DateTime.Now.Year <strong>SIMS Academic Portal</strong></span>
+                <span class="footer-dot"></span>
+                <span>Modern Academic Indigo Edition · v5.0</span>
+                <span class="footer-dot d-none d-sm-inline-block"></span>
+                <span class="d-none d-sm-inline-block text-muted">Nhấn <kbd class="footer-kbd">Ctrl + K</kbd> để điều hướng nhanh</span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Command Palette (Ctrl + K) -->
+    <div class="cmd-backdrop" id="cmdPaletteBackdrop" aria-hidden="true">
+        <div class="cmd-dialog" role="dialog" aria-modal="true" aria-label="Bảng điều hướng nhanh">
+            <div class="cmd-input-wrap">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <input type="text" id="cmdPaletteInput" placeholder="Nhập tên trang, chức năng hoặc thao tác nhanh..." autocomplete="off" />
+                <kbd class="cmd-esc-hint" id="cmdCloseBtn">ESC</kbd>
+            </div>
+            <div class="cmd-results" id="cmdPaletteResults"></div>
+            <div class="cmd-footer">
+                <span><kbd>↑</kbd> <kbd>↓</kbd> Di chuyển</span>
+                <span><kbd>Enter</kbd> Mở ngay</span>
+                <span><kbd>Esc</kbd> Đóng</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Glass Confirmation Modal -->
+    <div class="cmd-backdrop" id="confirmModalBackdrop" aria-hidden="true">
+        <div class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+            <div class="confirm-icon-ring">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 id="confirmModalTitle">Xác nhận thao tác</h3>
+            <p id="confirmModalMessage">Bạn có chắc chắn muốn thực hiện thao tác này?</p>
+            <div class="confirm-actions">
+                <button type="button" class="btn btn-light" id="confirmModalCancel">Hủy bỏ</button>
+                <button type="button" class="btn btn-danger-gradient" id="confirmModalAccept">
+                    <i class="fa-solid fa-check me-1"></i>Xác nhận
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- SignalR Real-time Notification Toast & Client -->
+    <div aria-live="polite" aria-atomic="true" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="liveToast" class="toast hide shadow-lg" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-primary text-white">
+                <i class="fa-solid fa-bullhorn me-2"></i>
+                <strong class="me-auto" id="toastTitle">Thông báo mới</strong>
+                <small class="text-white-50" id="toastTime">Vừa xong</small>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body bg-body text-body" id="toastContent">
+                Nội dung thông báo mới vừa được đăng tải.
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("/notificationHub")
+                .withAutomaticReconnect()
+                .build();
+
+            connection.on("ReceiveAnnouncement", function (data) {
+                document.getElementById("toastTitle").innerText = data.title || "Thông báo hệ thống mới";
+                document.getElementById("toastContent").innerText = data.content || "";
+                const toastEl = document.getElementById("liveToast");
+                const toast = new bootstrap.Toast(toastEl);
+                toast.show();
+            });
+
+            connection.start().catch(function (err) {
+                console.error("SignalR Connection Error: ", err.toString());
+            });
+        });
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

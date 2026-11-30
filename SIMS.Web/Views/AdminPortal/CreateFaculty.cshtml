@@ -1,0 +1,31 @@
+@model SIMS.Application.DTOs.CreateFacultyDto
+@{
+    ViewData["Title"] = "Thêm Giảng viên";
+}
+
+<div class="page-heading"><div><h1>Thêm Giảng viên</h1><p>Tạo tài khoản và hồ sơ giảng viên mới.</p></div><a asp-action="Faculties" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a></div>
+<div class="app-card" style="max-width:920px">
+    <div class="card-head"><h2>Thông tin giảng viên</h2></div>
+    <div class="card-body">
+        <form asp-action="CreateFaculty" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label asp-for="FacultyId" class="form-label"></label><input asp-for="FacultyId" class="form-control" placeholder="VD: F126" /><span asp-validation-for="FacultyId" class="text-danger small"></span></div>
+                <div class="col-md-4 mb-3"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" /><span asp-validation-for="FirstName" class="text-danger small"></span></div>
+                <div class="col-md-4 mb-3"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" /><span asp-validation-for="LastName" class="text-danger small"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" type="email" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+                <div class="col-md-6 mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" type="password" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3"><label asp-for="Title" class="form-label"></label><select asp-for="Title" class="form-select"><option>Dr</option><option>Prof</option><option>TS</option><option>ThS</option><option>Mr</option><option>Ms</option></select></div>
+                <div class="col-md-4 mb-3"><label asp-for="DepartmentId" class="form-label"></label><select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments"><option value="">-- Chọn khoa --</option></select><span asp-validation-for="DepartmentId" class="text-danger small"></span></div>
+                <div class="col-md-4 mb-3"><label asp-for="HireDate" class="form-label"></label><input asp-for="HireDate" class="form-control" type="date" /><span asp-validation-for="HireDate" class="text-danger small"></span></div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk me-2"></i>Lưu giảng viên</button>
+            <a asp-action="Faculties" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

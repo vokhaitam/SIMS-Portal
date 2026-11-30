@@ -1,0 +1,99 @@
+@model IEnumerable<SIMS.Application.DTOs.CourseDto>
+@{
+    ViewData["Title"] = "Quản lý Môn học";
+    var departments = ViewBag.Departments as IEnumerable<SIMS.Domain.Entities.Department> ?? Enumerable.Empty<SIMS.Domain.Entities.Department>();
+    var facultyOptions = ViewBag.FacultyOptions as IEnumerable<SIMS.Application.DTOs.FacultyOptionDto> ?? Enumerable.Empty<SIMS.Application.DTOs.FacultyOptionDto>();
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Chương trình đào tạo</span>
+        <h1>Quản lý <span class="hl">Môn học</span></h1>
+        <p>Thiết lập danh mục học phần, số tín chỉ và phân công giảng viên phụ trách giảng dạy.</p>
+    </div>
+    <div class="heading-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Thêm môn học</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã môn, tên môn học hoặc giảng viên..." data-filter-table="#courseTable">
+    </div>
+    <select class="form-select" data-filter-select="#courseTable">
+        <option value="">Tất cả khoa đào tạo</option>
+        @foreach (var department in departments)
+        {
+            <option value="@department.Name">@department.Name</option>
+        }
+    </select>
+    <span class="result-count">@Model.Count() môn học</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="courseTable">
+            <thead>
+                <tr>
+                    <th>Mã môn</th>
+                    <th>Tên môn học</th>
+                    <th class="text-center">Tín chỉ</th>
+                    <th>Khoa</th>
+                    <th class="text-center">Sĩ số</th>
+                    <th>Phân công giảng viên</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr data-department="@item.DepartmentName">
+                    <td><span class="code-badge">@item.Code</span></td>
+                    <td>
+                        <div class="fw-bold text-dark">@item.Title</div>
+                        @if (item.AssignedFacultyId.HasValue)
+                        {
+                            <small class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-1"></i>GV: @item.AssignedFacultyName</small>
+                        }
+                        else
+                        {
+                            <small class="text-warning fw-semibold"><i class="fa-solid fa-clock me-1"></i>Chưa phân công giảng viên</small>
+                        }
+                    </td>
+                    <td class="text-center"><span class="credit-pill">@item.Credits TC</span></td>
+                    <td><span class="dept-pill"><i class="fa-solid fa-building-columns"></i>@item.DepartmentName</span></td>
+                    <td class="text-center"><span class="status-badge @(item.StudentCount > 0 ? "info" : "muted")">@item.StudentCount SV</span></td>
+                    <td>
+                        <form asp-action="AssignFaculty" method="post" class="assign-inline-form">
+                            <input type="hidden" name="courseId" value="@item.Id" />
+                            <select name="facultyId" class="form-select form-select-sm assign-select" required>
+                                <option value="">-- Chọn giảng viên --</option>
+                                @foreach (var faculty in facultyOptions)
+                                {
+                                    <option value="@faculty.Id" selected="@(item.AssignedFacultyId == faculty.Id)">@faculty.DisplayName</option>
+                                }
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-soft-primary" title="Lưu phân công">
+                                <i class="fa-solid fa-check me-1"></i>Lưu
+                            </button>
+                        </form>
+                    </td>
+                    <td class="text-end">
+                        <div class="action-group">
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa môn học">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>Sửa
+                            </a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa môn học @item.Code - @item.Title?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa môn học">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

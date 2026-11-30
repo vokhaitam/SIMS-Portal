@@ -1,0 +1,47 @@
+@model IEnumerable<SIMS.Domain.Entities.Course>
+@{
+    ViewData["Title"] = "Điểm danh lớp học phần";
+}
+
+<div class="app-card hoverable mb-4">
+    <div class="card-head">
+        <h2><i class="fa-solid fa-clipboard-user me-2 text-primary"></i>Chọn lớp học phần điểm danh</h2>
+        <span class="status-badge violet">Giảng viên / Quản trị</span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Chọn lớp học phần để tiến hành điểm danh sinh viên tham gia lớp học theo ngày.</p>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Mã học phần</th>
+                        <th>Tên môn học</th>
+                        <th>Tín chỉ</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model)
+                    {
+                        <tr>
+                            <td><strong>@course.Code</strong></td>
+                            <td>@course.Title</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">@course.Credits TC</span></td>
+                            <td class="text-end">
+                                <a asp-action="Mark" asp-route-courseId="@course.Id" asp-route-date="@DateTime.Today.ToString("yyyy-MM-dd")" class="btn btn-sm btn-primary">
+                                    <i class="fa-solid fa-user-check me-1"></i> Điểm danh ngay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center py-4 text-muted">Chưa được phân công lớp học phần nào.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

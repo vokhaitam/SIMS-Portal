@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Lớp đang dạy";
+    var rows = ViewBag.CourseRows as IEnumerable<SIMS.Application.DTOs.TeachingClassRowDto> ?? Enumerable.Empty<SIMS.Application.DTOs.TeachingClassRowDto>();
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Cổng Giảng viên</span>
+        <h1>Lớp học phần <span class="hl">đang dạy</span></h1>
+        <p>Danh sách các học phần được phân công giảng dạy và sinh viên đã đăng ký trong học kỳ.</p>
+    </div>
+    <span class="status-badge success"><i class="fa-solid fa-chalkboard-user"></i>@rows.Count() lớp phụ trách</span>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã môn, tên môn hoặc tên sinh viên..." data-filter-table="#teachingTable">
+    </div>
+    <span class="result-count">@rows.Count() lớp học phần</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="teachingTable">
+            <thead>
+                <tr>
+                    <th>Mã môn</th>
+                    <th>Tên học phần</th>
+                    <th>Khoa</th>
+                    <th class="text-center">Tín chỉ</th>
+                    <th>Sinh viên đăng ký</th>
+                    <th class="text-end">Bảng điểm</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var row in rows)
+            {
+                <tr>
+                    <td><span class="code-badge">@row.CourseCode</span></td>
+                    <td><strong class="text-dark">@row.CourseTitle</strong></td>
+                    <td><span class="dept-pill"><i class="fa-solid fa-building-columns"></i>@row.DepartmentName</span></td>
+                    <td class="text-center"><span class="credit-pill">@row.Credits TC</span></td>
+                    <td>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <span class="status-badge info">@row.StudentCount SV</span>
+                            @if (row.StudentNames.Count > 0)
+                            {
+                                <div class="student-list">
+                                    @foreach (var name in row.StudentNames.Take(4))
+                                    {
+                                        <span class="student-chip">@name</span>
+                                    }
+                                    @if (row.StudentNames.Count > 4)
+                                    {
+                                        <span class="student-chip">+@(row.StudentNames.Count - 4) khác</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="CourseGrades" asp-route-id="@row.CourseId" class="btn btn-sm btn-primary">
+                            <i class="fa-solid fa-pen-to-square me-1"></i>Nhập &amp; Quản lý điểm
+                        </a>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

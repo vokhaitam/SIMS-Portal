@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: sims-academic-portal
+    env: docker
+    plan: free
+    region: singapore
+    branch: main
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: VietQR__BankId
+        value: KLB
+      - key: VietQR__AccountNo
+        value: "0000782778"
+      - key: VietQR__AccountName
+        value: "VO KHAI TAM"

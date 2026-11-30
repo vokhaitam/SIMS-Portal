@@ -1,0 +1,77 @@
+@model IEnumerable<SIMS.Application.DTOs.FacultyDto>
+@{
+    ViewData["Title"] = "Quản lý Giảng viên";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Nhân sự học thuật</span>
+        <h1>Quản lý <span class="hl">Giảng viên</span></h1>
+        <p>Quản lý hồ sơ giảng viên, đơn vị công tác và khối lượng học phần phụ trách.</p>
+    </div>
+    <div class="heading-actions">
+        <a asp-action="CreateFaculty" class="btn btn-primary"><i class="fa-solid fa-user-plus me-2"></i>Thêm giảng viên</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã GV, họ tên, khoa hoặc email..." data-filter-table="#facultyTable">
+    </div>
+    <span class="result-count">@Model.Count() giảng viên</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="facultyTable">
+            <thead>
+                <tr>
+                    <th>Mã GV</th>
+                    <th>Giảng viên</th>
+                    <th>Email công vụ</th>
+                    <th>Khoa công tác</th>
+                    <th class="text-center">Khối lượng dạy</th>
+                    <th>Ngày nhận việc</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                var initial = !string.IsNullOrEmpty(item.FullName) ? item.FullName.Substring(0, 1).ToUpperInvariant() : "G";
+                <tr>
+                    <td><span class="code-badge">@item.FacultyId</span></td>
+                    <td>
+                        <div class="row-user">
+                            <span class="row-avatar" style="--av1:#2563eb;--av2:#06b6d4">@initial</span>
+                            <div>
+                                <strong class="text-dark d-block">@item.FullName</strong>
+                                <small class="text-muted">Giảng viên cơ hữu</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="email-cell"><i class="fa-regular fa-envelope me-1 text-muted"></i>@item.Email</span></td>
+                    <td><span class="dept-pill"><i class="fa-solid fa-building-columns"></i>@item.DepartmentName</span></td>
+                    <td class="text-center">
+                        <span class="status-badge @(item.AssignedCourseCount > 0 ? "info" : "muted")">@item.AssignedCourseCount môn học</span>
+                    </td>
+                    <td><span class="date-cell"><i class="fa-regular fa-calendar me-1 text-muted"></i>@item.HireDate.ToString("dd/MM/yyyy")</span></td>
+                    <td class="text-end">
+                        <div class="action-group">
+                            <a asp-action="EditFaculty" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>Sửa
+                            </a>
+                            <form asp-action="DeleteFaculty" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa giảng viên @item.FullName?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa giảng viên">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

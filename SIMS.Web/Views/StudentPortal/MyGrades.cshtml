@@ -1,0 +1,236 @@
+@model IEnumerable<SIMS.Application.DTOs.MyGradeDto>
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Bảng điểm";
+    var graded = Model.Where(g => g.Grade.HasValue).ToList();
+    var earnedCredits = graded.Where(g => g.Grade >= 5).Sum(g => g.Credits);
+    var average = graded.Any() ? graded.Average(g => g.Grade!.Value) : (double?)null;
+    var semesters = Model.Select(g => g.SemesterName).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().ToList();
+
+    var countA = graded.Count(g => g.Grade >= 8.5);
+    var countB = graded.Count(g => g.Grade >= 7 && g.Grade < 8.5);
+    var countC = graded.Count(g => g.Grade >= 5 && g.Grade < 7);
+    var countD = graded.Count(g => g.Grade < 5);
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Kết quả học tập</span>
+        <h1>Bảng <span class="hl">điểm cá nhân</span></h1>
+        <p>Theo dõi kết quả học tập, biểu đồ phân tích CPA và số tín chỉ tích lũy.</p>
+    </div>
+    <div class="heading-actions">
+        <form asp-action="ExportGradesCsv" method="post">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-excel me-2"></i>Xuất Excel (CSV)</button>
+        </form>
+        <button onclick="window.print()" class="btn btn-light"><i class="fa-solid fa-print me-2"></i>In / Lưu PDF</button>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#6366f1,#a855f7)">
+        <div class="stat-top"><div class="stat-icon purple"><i class="fa-solid fa-star"></i></div><span class="trend up"><i class="fa-solid fa-chart-line"></i> Thang 10</span></div>
+        <div class="stat-label">Điểm trung bình (CPA)</div>
+        <div class="stat-value">@(average?.ToString("0.00") ?? "—")</div>
+        <div class="stat-note">Trung bình các môn đã có điểm</div>
+    </div>
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#34d399,#059669)">
+        <div class="stat-top"><div class="stat-icon green"><i class="fa-solid fa-award"></i></div><span class="trend up"><i class="fa-solid fa-check"></i> Đạt chuẩn</span></div>
+        <div class="stat-label">Tín chỉ tích lũy</div>
+        <div class="stat-value">@earnedCredits</div>
+        <div class="stat-note">Tính từ các học phần đạt (&ge; 5.0)</div>
+    </div>
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#38bdf8,#2563eb)">
+        <div class="stat-top"><div class="stat-icon blue"><i class="fa-solid fa-list-check"></i></div><span class="trend flat"><i class="fa-solid fa-book-open"></i> Tổng @Model.Count() môn</span></div>
+        <div class="stat-label">Môn đã có điểm</div>
+        <div class="stat-value">@graded.Count</div>
+        <div class="stat-note">Trên tổng số @Model.Count() môn đã đăng ký</div>
+    </div>
+    <div class="stat-card" style="--bar:linear-gradient(90deg,#fbbf24,#ea580c)">
+        <div class="stat-top"><div class="stat-icon orange"><i class="fa-solid fa-trophy"></i></div><span class="trend up"><i class="fa-solid fa-circle-check"></i> Hoàn thành</span></div>
+        <div class="stat-label">Số môn đạt</div>
+        <div class="stat-value">@graded.Count(g => g.Grade >= 5)</div>
+        <div class="stat-note">Điểm tổng kết từ 5.0 trở lên</div>
+    </div>
+</div>
+
+@if (graded.Any())
+{
+    <div class="bento-charts-grid mb-4">
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-column"></i>Biểu đồ điểm số theo học phần</h2>
+                <span class="status-badge info">Thang điểm 10</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="min-height:225px">
+                    <canvas id="gradesBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="app-card hoverable">
+            <div class="card-head">
+                <h2><i class="fa-solid fa-chart-pie"></i>Tỷ lệ xếp loại học lực (A / B / C / D)</h2>
+                <span class="status-badge violet">@graded.Count môn</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container" style="min-height:225px">
+                    <canvas id="gradesLetterChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã môn, tên môn học hoặc học kỳ..." data-filter-table="#gradesTable">
+    </div>
+    <select class="form-select" id="semesterFilter">
+        <option value="">Tất cả học kỳ</option>
+        @foreach (var sem in semesters)
+        {
+            <option value="@sem">@sem</option>
+        }
+    </select>
+    <span class="result-count">@Model.Count() môn học</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="gradesTable">
+            <thead>
+                <tr>
+                    <th>Học kỳ</th>
+                    <th>Mã môn</th>
+                    <th>Tên học phần</th>
+                    <th class="text-center">Tín chỉ</th>
+                    <th class="text-center">Điểm số</th>
+                    <th class="text-center">Điểm chữ</th>
+                    <th>Trạng thái</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr data-semester="@item.SemesterName">
+                    <td><span class="dept-pill"><i class="fa-regular fa-calendar"></i>@(string.IsNullOrWhiteSpace(item.SemesterName) ? "Học kỳ chính" : item.SemesterName)</span></td>
+                    <td><span class="code-badge">@item.CourseCode</span></td>
+                    <td class="fw-bold text-dark">@item.CourseTitle</td>
+                    <td class="text-center"><span class="credit-pill">@item.Credits TC</span></td>
+                    <td class="text-center">
+                        @if (item.Grade.HasValue)
+                        {
+                            <strong class="text-primary fs-6">@item.Grade.Value.ToString("0.0")</strong>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td class="text-center">
+                        @if (item.Grade.HasValue)
+                        {
+                            var letter = item.Grade >= 8.5 ? "A" : item.Grade >= 7 ? "B" : item.Grade >= 5 ? "C" : "D";
+                            <span class="grade-letter @letter">@letter</span>
+                        }
+                        else
+                        {
+                            <span class="text-muted">—</span>
+                        }
+                    </td>
+                    <td>
+                        @if (!item.Grade.HasValue)
+                        {
+                            <span class="status-badge warning">Đang học</span>
+                        }
+                        else if (item.Grade >= 5)
+                        {
+                            <span class="status-badge success"><i class="fa-solid fa-check"></i>Đạt</span>
+                        }
+                        else
+                        {
+                            <span class="status-badge danger">Chưa đạt</span>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+document.getElementById('semesterFilter')?.addEventListener('change', function () {
+    const value = this.value;
+    document.querySelectorAll('#gradesTable tbody tr').forEach(function (row) {
+        row.style.display = !value || row.dataset.semester === value ? '' : 'none';
+    });
+});
+
+@if (graded.Any())
+{
+    var courseLabels = JsonSerializer.Serialize(graded.Select(g => g.CourseCode));
+    var courseScores = JsonSerializer.Serialize(graded.Select(g => g.Grade!.Value));
+    <text>
+    document.addEventListener('DOMContentLoaded', function () {
+        if (typeof Chart === 'undefined') return;
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const textColor = isDark ? '#cbd5e1' : '#475569';
+        const gridColor = isDark ? 'rgba(51, 65, 85, 0.45)' : 'rgba(226, 232, 240, 0.8)';
+
+        const barCtx = document.getElementById('gradesBarChart');
+        if (barCtx) {
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(courseLabels),
+                    datasets: [{
+                        label: 'Điểm tổng kết',
+                        data: @Html.Raw(courseScores),
+                        backgroundColor: 'rgba(99, 102, 241, 0.86)',
+                        borderRadius: 9
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { min: 0, max: 10, ticks: { color: textColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        }
+
+        const letterCtx = document.getElementById('gradesLetterChart');
+        if (letterCtx) {
+            new Chart(letterCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Loại A (≥ 8.5)', 'Loại B (7.0 - 8.4)', 'Loại C (5.0 - 6.9)', 'Loại D (Dưới 5.0)'],
+                    datasets: [{
+                        data: [@countA, @countB, @countC, @countD],
+                        backgroundColor: ['#10b981', '#0ea5e9', '#f59e0b', '#ef4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '66%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: textColor, padding: 12, font: { family: 'Be Vietnam Pro', weight: '600' } } }
+                    }
+                }
+            });
+        }
+    });
+    </text>
+}
+</script>
+}

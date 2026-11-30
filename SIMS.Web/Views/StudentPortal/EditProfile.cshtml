@@ -1,0 +1,199 @@
+@model SIMS.Application.DTOs.UpdateMyProfileDto
+@{
+    ViewData["Title"] = "Chỉnh sửa hồ sơ";
+}
+
+<div class="page-heading">
+    <div>
+        <h1>Chỉnh sửa <span class="hl">hồ sơ</span></h1>
+        <p>Cập nhật thông tin cá nhân và canh chỉnh khung hình ảnh đại diện.</p>
+    </div>
+    <a asp-action="Profile" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a>
+</div>
+
+<div class="app-card" style="max-width:850px">
+    <div class="card-head"><h2>Cập nhật thông tin &amp; Ảnh đại diện</h2></div>
+    <div class="card-body">
+        <form asp-action="EditProfile" method="post" enctype="multipart/form-data" id="profileForm">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <!-- Custom Styled Avatar Picker & Cropper Section -->
+            <div class="mb-4">
+                <label class="form-label fw-semibold"><i class="fa-solid fa-image me-1 text-primary"></i> Ảnh đại diện &amp; Canh chỉnh khung hình</label>
+
+                <div class="avatar-upload-box p-4 border rounded-3 bg-body shadow-sm text-center mb-3">
+                    <div class="mb-3">
+                        <div id="cropperContainer" style="max-height: 350px; display: none;" class="mb-3">
+                            <img id="sourceImage" src="" alt="Source" style="max-width: 100%; display: block; margin: 0 auto;" />
+                        </div>
+                    </div>
+
+                    <label for="avatarFileInput" class="btn btn-outline-primary px-4 py-2 rounded-pill shadow-sm cursor-pointer fw-semibold">
+                        <i class="fa-solid fa-cloud-arrow-up me-2"></i>Chọn ảnh từ máy tính...
+                    </label>
+                    <input type="file" id="avatarFileInput" name="profileImage" class="d-none" accept="image/*" />
+                    <div class="form-text mt-2 text-muted">Hỗ trợ JPG, PNG, WEBP — Tối đa 5MB. Chọn ảnh và kéo dãn/di chuyển khung hình vuông (1:1) tùy ý.</div>
+                </div>
+                <span class="text-danger small" id="avatarError"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="FirstName" class="form-label"></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="LastName" class="form-label"></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" type="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label asp-for="DateOfBirth" class="form-label fw-semibold">Ngày sinh</label>
+                    <div class="row g-1">
+                        <div class="col-4">
+                            <select id="dobDay" class="form-select">
+                                <option value="">Ngày</option>
+                                @for (int i = 1; i <= 31; i++) { <option value="@i">@i</option> }
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select id="dobMonth" class="form-select">
+                                <option value="">Tháng</option>
+                                @for (int i = 1; i <= 12; i++) { <option value="@i">Tháng @i</option> }
+                            </select>
+                        </div>
+                        <div class="col-4">
+                            <select id="dobYear" class="form-select">
+                                <option value="">Năm</option>
+                                @for (int i = 2010; i >= 1970; i--) { <option value="@i">@i</option> }
+                            </select>
+                        </div>
+                    </div>
+                    <input type="hidden" asp-for="DateOfBirth" id="DateOfBirthHidden" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                </div>
+                <div class="col-md-7 mb-3">
+                    <label asp-for="Address" class="form-label"></label>
+                    <input asp-for="Address" class="form-control" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="saveButton"><i class="fa-solid fa-floppy-disk me-2"></i>Lưu thay đổi</button>
+            <a asp-action="Profile" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script>
+        let cropper = null;
+        const avatarInput = document.getElementById('avatarFileInput');
+        const sourceImage = document.getElementById('sourceImage');
+        const cropperContainer = document.getElementById('cropperContainer');
+        const profileForm = document.getElementById('profileForm');
+
+        // Initialize DOB selects from hidden input value
+        const dobHidden = document.getElementById('DateOfBirthHidden');
+        const daySelect = document.getElementById('dobDay');
+        const monthSelect = document.getElementById('dobMonth');
+        const yearSelect = document.getElementById('dobYear');
+
+        if (dobHidden.value) {
+            const dateObj = new Date(dobHidden.value);
+            if (!isNaN(dateObj)) {
+                daySelect.value = dateObj.getDate();
+                monthSelect.value = dateObj.getMonth() + 1;
+                yearSelect.value = dateObj.getFullYear();
+            }
+        }
+
+        function updateDob() {
+            if (daySelect.value && monthSelect.value && yearSelect.value) {
+                const d = daySelect.value.padStart(2, '0');
+                const m = monthSelect.value.padStart(2, '0');
+                const y = yearSelect.value;
+                dobHidden.value = `${y}-${m}-${d}`;
+            } else {
+                dobHidden.value = '';
+            }
+        }
+        [daySelect, monthSelect, yearSelect].forEach(el => el.addEventListener('change', updateDob));
+
+        avatarInput.addEventListener('change', function (e) {
+            const files = e.target.files;
+            if (files && files.length > 0) {
+                const file = files[0];
+                if (file.size > 5 * 1024 * 1024) {
+                    document.getElementById('avatarError').innerText = 'Kích thước ảnh không được vượt quá 5MB.';
+                    return;
+                }
+                document.getElementById('avatarError').innerText = '';
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    sourceImage.src = event.target.result;
+                    cropperContainer.style.display = 'block';
+
+                    if (cropper) {
+                        cropper.destroy();
+                    }
+                    cropper = new Cropper(sourceImage, {
+                        aspectRatio: 1,
+                        viewMode: 1,
+                        autoCropArea: 0.9,
+                        responsive: true,
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        profileForm.addEventListener('submit', function (e) {
+            updateDob();
+            if (cropper) {
+                e.preventDefault();
+                const saveBtn = document.getElementById('saveButton');
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang lưu...';
+
+                const canvas = cropper.getCroppedCanvas({
+                    width: 400,
+                    height: 400,
+                });
+                canvas.toBlob(function (blob) {
+                    const formData = new FormData(profileForm);
+                    formData.set('profileImage', blob, 'avatar.jpg');
+
+                    fetch(profileForm.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value
+                        }
+                    }).then(response => {
+                        if (response.redirected) {
+                            window.location.href = response.url;
+                        } else {
+                            window.location.reload();
+                        }
+                    }).catch(err => {
+                        profileForm.submit();
+                    });
+                }, 'image/jpeg', 0.9);
+            }
+        });
+    </script>
+}

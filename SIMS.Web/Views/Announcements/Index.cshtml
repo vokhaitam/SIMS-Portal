@@ -1,0 +1,94 @@
+@model IEnumerable<SIMS.Application.DTOs.AnnouncementDto>
+@{
+    ViewData["Title"] = "Quản lý Thông báo";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Hệ thống truyền thông học vụ</span>
+        <h1>Quản lý <span class="hl">Thông báo</span></h1>
+        <p>Phát hành thông báo học vụ, ghim tin quan trọng tới Sinh viên và Giảng viên toàn trường.</p>
+    </div>
+    <div class="heading-actions">
+        <a asp-action="Create" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Tạo thông báo mới</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo tiêu đề, nội dung hoặc người đăng..." data-filter-table="#announcementTable">
+    </div>
+    <span class="result-count">@Model.Count() thông báo</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="announcementTable">
+            <thead>
+                <tr>
+                    <th>Nội dung thông báo</th>
+                    <th>Đối tượng nhận</th>
+                    <th>Người đăng</th>
+                    <th class="text-center">Ghim đầu trang</th>
+                    <th>Thời gian</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-start gap-2">
+                                <span class="dept-icon-box mt-1">
+                                    <i class="fa-solid @(item.IsPinned ? "fa-thumbtack text-warning" : "fa-bullhorn")"></i>
+                                </span>
+                                <div>
+                                    <strong class="text-dark d-block">@item.Title</strong>
+                                    <small class="text-muted">@item.Content.Substring(0, Math.Min(90, item.Content.Length))@(item.Content.Length > 90 ? "..." : "")</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (item.TargetRole == null)
+                            {
+                                <span class="status-badge success">Toàn trường</span>
+                            }
+                            else if (item.TargetRole == "Student")
+                            {
+                                <span class="status-badge info">Sinh viên</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge violet">Giảng viên</span>
+                            }
+                        </td>
+                        <td><span class="fw-semibold">@item.CreatedByName</span></td>
+                        <td class="text-center">
+                            <form asp-action="TogglePin" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm @(item.IsPinned ? "btn-primary" : "btn-light")" title="@(item.IsPinned ? "Bỏ ghim" : "Ghim lên đầu")">
+                                    <i class="fa-solid fa-thumbtack me-1"></i>@(item.IsPinned ? "Đã ghim" : "Ghim")
+                                </button>
+                            </form>
+                        </td>
+                        <td><span class="date-cell"><i class="fa-regular fa-clock me-1 text-muted"></i>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span></td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc chắn muốn xóa thông báo '@item.Title'?">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa thông báo">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-5"><i class="fa-regular fa-bell-slash fa-2x mb-2 d-block"></i>Chưa có thông báo nào được tạo.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

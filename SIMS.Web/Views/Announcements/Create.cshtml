@@ -1,0 +1,52 @@
+@model SIMS.Application.DTOs.CreateAnnouncementDto
+@{
+    ViewData["Title"] = "Tạo thông báo";
+}
+
+<div class="page-heading">
+    <div><h1>Tạo <span class="hl">thông báo</span></h1><p>Gửi thông báo đến sinh viên hoặc giảng viên.</p></div>
+    <a asp-action="Index" class="btn btn-light"><i class="fa-solid fa-arrow-left me-2"></i>Quay lại</a>
+</div>
+
+<div class="app-card" style="max-width:800px">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label fw-semibold">Tiêu đề</label>
+                <input asp-for="Title" class="form-control" placeholder="Nhập tiêu đề thông báo..." />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Content" class="form-label fw-semibold">Nội dung</label>
+                <textarea asp-for="Content" class="form-control" rows="6" placeholder="Nhập nội dung chi tiết..."></textarea>
+                <span asp-validation-for="Content" class="text-danger small"></span>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label asp-for="TargetRole" class="form-label fw-semibold">Đối tượng nhận</label>
+                    <select asp-for="TargetRole" class="form-select">
+                        <option value="">Tất cả người dùng</option>
+                        <option value="Student">Chỉ Sinh viên</option>
+                        <option value="Faculty">Chỉ Giảng viên</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check mb-2">
+                        <input asp-for="IsPinned" class="form-check-input" type="checkbox" />
+                        <label asp-for="IsPinned" class="form-check-label fw-semibold">
+                            <i class="fa-solid fa-thumbtack text-warning me-1"></i> Ghim thông báo lên đầu
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-2"></i>Gửi thông báo</button>
+            <a asp-action="Index" class="btn btn-light ms-2">Hủy</a>
+        </form>
+    </div>
+</div>
+@section Scripts { @{await Html.RenderPartialAsync("_ValidationScriptsPartial");} }

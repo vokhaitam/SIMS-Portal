@@ -1,0 +1,60 @@
+@using Microsoft.AspNetCore.Identity
+@using SIMS.Domain.Entities
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var appUser = await UserManager.GetUserAsync(User);
+    var avatarUrl = appUser?.ProfileImageUrl;
+    <div class="user-chip dropdown">
+        <button class="user-chip-button" data-bs-toggle="dropdown" aria-expanded="false">
+            @if (!string.IsNullOrEmpty(avatarUrl))
+            {
+                <img src="@avatarUrl" alt="Avatar" class="avatar rounded-circle object-fit-cover" style="width: 36px; height: 36px; object-fit: cover;" />
+            }
+            else
+            {
+                <span class="avatar">@(UserManager.GetUserName(User)!.Substring(0, 1).ToUpperInvariant())</span>
+            }
+            <span class="user-chip-copy d-none d-sm-flex">
+                <strong>@UserManager.GetUserName(User)</strong>
+                <small>@(User.IsInRole("Administrator") ? "Quản trị viên" : User.IsInRole("Faculty") ? "Giảng viên" : "Sinh viên")</small>
+            </span>
+            <i class="fa-solid fa-chevron-down"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li class="px-3 py-2 border-bottom mb-1">
+                <div class="fw-bold" style="font-size:12.5px;color:var(--text)">@UserManager.GetUserName(User)</div>
+                <div class="text-muted" style="font-size:11px">@(User.IsInRole("Administrator") ? "Quản trị hệ thống" : User.IsInRole("Faculty") ? "Cổng Giảng viên" : "Cổng Sinh viên")</div>
+            </li>
+            <li>
+                <a class="dropdown-item" asp-controller="Home" asp-action="Index"><i class="fa-solid fa-chart-pie me-2 text-primary"></i>Bảng điều khiển</a>
+            </li>
+            @if (User.IsInRole("Student"))
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="StudentPortal" asp-action="Profile"><i class="fa-solid fa-id-card me-2 text-primary"></i>Hồ sơ cá nhân</a>
+                </li>
+                <li>
+                    <a class="dropdown-item" asp-controller="StudentPortal" asp-action="MyGrades"><i class="fa-solid fa-chart-simple me-2 text-primary"></i>Bảng điểm &amp; CPA</a>
+                </li>
+            }
+            <li>
+                <a class="dropdown-item" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn me-2 text-primary"></i>Thông báo hệ thống</a>
+            </li>
+            <li><hr class="dropdown-divider my-1" /></li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                    <button class="dropdown-item text-danger" type="submit"><i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary btn-sm px-3" asp-area="Identity" asp-page="/Account/Login"><i class="fa-solid fa-right-to-bracket me-1"></i>Đăng nhập</a>
+    </div>
+}

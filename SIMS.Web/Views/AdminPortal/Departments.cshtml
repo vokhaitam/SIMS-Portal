@@ -1,0 +1,71 @@
+@model IEnumerable<SIMS.Application.DTOs.DepartmentDto>
+@{
+    ViewData["Title"] = "Quản lý Khoa";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Cơ cấu tổ chức</span>
+        <h1>Quản lý <span class="hl">Khoa đào tạo</span></h1>
+        <p>Quản lý các đơn vị chuyên môn, đội ngũ giảng viên và quy mô chương trình học.</p>
+    </div>
+    <div class="heading-actions">
+        <a asp-action="CreateDepartment" class="btn btn-primary"><i class="fa-solid fa-plus me-2"></i>Thêm khoa mới</a>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="filter-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input class="form-control" placeholder="Tìm theo mã khoa, tên khoa hoặc mô tả..." data-filter-table="#departmentTable">
+    </div>
+    <span class="result-count">@Model.Count() khoa đào tạo</span>
+</div>
+
+<div class="app-card hoverable">
+    <div class="table-responsive table-wrap">
+        <table class="table" id="departmentTable">
+            <thead>
+                <tr>
+                    <th>Mã khoa</th>
+                    <th>Tên khoa đào tạo</th>
+                    <th>Mô tả chuyên ngành</th>
+                    <th class="text-center">Sinh viên</th>
+                    <th class="text-center">Giảng viên</th>
+                    <th class="text-center">Môn học</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><span class="code-badge">@item.Code</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="dept-icon-box"><i class="fa-solid fa-building-columns"></i></span>
+                            <strong class="text-dark">@item.Name</strong>
+                        </div>
+                    </td>
+                    <td class="text-muted" style="max-width:320px">@(string.IsNullOrWhiteSpace(item.Description) ? "Chưa có mô tả chi tiết" : item.Description)</td>
+                    <td class="text-center"><span class="status-badge info">@item.StudentCount SV</span></td>
+                    <td class="text-center"><span class="status-badge violet">@item.FacultyCount GV</span></td>
+                    <td class="text-center"><span class="status-badge success">@item.CourseCount môn</span></td>
+                    <td class="text-end">
+                        <div class="action-group">
+                            <a asp-action="EditDepartment" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                <i class="fa-solid fa-pen-to-square me-1"></i>Sửa
+                            </a>
+                            <form asp-action="DeleteDepartment" asp-route-id="@item.Id" method="post" class="d-inline" data-confirm="Bạn có chắc muốn xóa khoa @item.Name?">
+                                <button type="submit" class="btn btn-sm btn-outline-danger btn-icon-sm" title="Xóa khoa">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

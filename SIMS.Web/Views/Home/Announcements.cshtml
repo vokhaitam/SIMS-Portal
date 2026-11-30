@@ -1,0 +1,50 @@
+@model IEnumerable<SIMS.Application.DTOs.AnnouncementDto>
+@{
+    ViewData["Title"] = "Thông báo";
+}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow mb-1">Cổng thông tin học vụ</span>
+        <h1>Bảng tin <span class="hl">Thông báo</span></h1>
+        <p>Cập nhật các thông báo chính thức từ Ban Quản trị &amp; Phòng Đào tạo dành cho bạn.</p>
+    </div>
+    <span class="status-badge violet"><i class="fa-solid fa-bullhorn"></i> @Model.Count() bản tin</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="app-card text-center py-5 text-muted">
+        <i class="fa-regular fa-bell-slash fa-3x mb-3 text-primary"></i>
+        <h3 class="h6 fw-bold text-dark">Chưa có thông báo mới</h3>
+        <p class="mb-0">Hiện tại chưa có thông báo nào từ Phòng Đào tạo.</p>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-column gap-3">
+        @foreach (var item in Model)
+        {
+            <div class="app-card hoverable">
+                <div class="card-head">
+                    <h2>
+                        <i class="fa-solid @(item.IsPinned ? "fa-thumbtack" : "fa-bullhorn")"></i>
+                        <span>@item.Title</span>
+                        @if (item.IsPinned)
+                        {
+                            <span class="status-badge warning ms-1">Ghim quan trọng</span>
+                        }
+                    </h2>
+                    <small class="text-muted fw-semibold">
+                        <i class="fa-regular fa-calendar me-1"></i>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                        &nbsp;·&nbsp;
+                        <i class="fa-solid fa-user-shield me-1 text-primary"></i>@item.CreatedByName
+                    </small>
+                </div>
+                <div class="card-body">
+                    <p class="mb-0" style="white-space:pre-wrap;line-height:1.65">@item.Content</p>
+                </div>
+            </div>
+        }
+    </div>
+}
