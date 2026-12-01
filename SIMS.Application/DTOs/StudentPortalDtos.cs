@@ -45,4 +45,7 @@ public class MyGradeDto
     public int Credits { get; set; }
     public string SemesterName { get; set; } = string.Empty;
     public double? Grade { get; set; }
+    public string LetterGrade { get; set; } = "-";
+    public double Scale4 { get; set; } = 0.0;
+    public string Status { get; set; } = "Đang học";
 }

@@ -27,7 +27,7 @@
                 <label asp-for="Input.Email" class="form-label">Email tài khoản</label>
                 <div class="input-icon">
                     <i class="fa-regular fa-envelope"></i>
-                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="admin@sims.com" id="loginEmail" />
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" id="loginEmail" />
                 </div>
                 <span asp-validation-for="Input.Email" class="text-danger small"></span>
             </div>
@@ -46,29 +46,11 @@
                 <label asp-for="Input.RememberMe" class="form-check small text-muted mb-0">
                     <input asp-for="Input.RememberMe" class="form-check-input" /> Duy trì đăng nhập
                 </label>
-                <span class="small text-muted">Cổng học vụ 2.0</span>
+                <span class="small text-muted">Cổng học vụ chính thức</span>
             </div>
 
             <button type="submit" class="btn btn-primary w-100 mb-3">Đăng nhập ngay <i class="fa-solid fa-arrow-right ms-1"></i></button>
         </form>
-
-        <div class="demo-box">
-            <strong><i class="fa-solid fa-wand-magic-sparkles"></i> Đăng nhập nhanh (Tài khoản Demo)</strong>
-            <div class="demo-quick-grid">
-                <button type="button" class="demo-role-btn" data-email="admin@sims.com" data-pass="Admin@123">
-                    <i class="fa-solid fa-user-shield text-primary"></i>
-                    <span><strong>Quản trị viên</strong><small>admin@sims.com</small></span>
-                </button>
-                <button type="button" class="demo-role-btn" data-email="faculty@sims.com" data-pass="Faculty@123">
-                    <i class="fa-solid fa-chalkboard-user text-info"></i>
-                    <span><strong>Giảng viên</strong><small>faculty@sims.com</small></span>
-                </button>
-                <button type="button" class="demo-role-btn" data-email="student@sims.com" data-pass="Student@123">
-                    <i class="fa-solid fa-user-graduate text-success"></i>
-                    <span><strong>Sinh viên</strong><small>student@sims.com</small></span>
-                </button>
-            </div>
-        </div>
 
         @if (Model.GoogleEnabled)
         {
@@ -87,18 +69,6 @@ document.getElementById('togglePassword')?.addEventListener('click', function ()
     if (!input) return;
     input.type = input.type === 'password' ? 'text' : 'password';
     this.querySelector('i').className = input.type === 'password' ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
-});
-
-document.querySelectorAll('.demo-role-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-        const emailInput = document.getElementById('loginEmail');
-        const passInput = document.getElementById('loginPassword');
-        if (emailInput && passInput) {
-            emailInput.value = this.dataset.email || '';
-            passInput.value = this.dataset.pass || '';
-            document.getElementById('loginForm')?.submit();
-        }
-    });
 });
 </script>
 }

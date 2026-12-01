@@ -1,0 +1,112 @@
+@model IEnumerable<SIMS.Application.DTOs.GradeAppealDto>
+@{
+    ViewData["Title"] = "Xét duyệt phúc khảo điểm";
+}
+
+<div class="container-fluid py-4">
+    <div class="mb-4">
+        <h1 class="h3 fw-bold mb-1">Xét duyệt phúc khảo điểm số</h1>
+        <p class="text-muted small">Danh sách đơn phúc khảo từ sinh viên thuộc các lớp học phần bạn phụ trách.</p>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Sinh viên</th>
+                            <th>Môn học</th>
+                            <th>Lý do phúc khảo</th>
+                            <th>Trạng thái</th>
+                            <th>Phản hồi</th>
+                            <th class="text-end pe-4">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Any())
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">Không có đơn phúc khảo nào cần xử lý.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-semibold">@item.StudentName</div>
+                                        <small class="text-muted">@item.StudentCode</small>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@item.CourseCode</div>
+                                        <small class="text-muted">@item.CourseTitle</small>
+                                    </td>
+                                    <td>@item.Reason</td>
+                                    <td>
+                                        @if (item.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success bg-opacity-10 text-success px-2 py-1">Đã duyệt</span>
+                                        }
+                                        else if (item.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger bg-opacity-10 text-danger px-2 py-1">Từ chối</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning bg-opacity-10 text-warning px-2 py-1">Đang chờ</span>
+                                        }
+                                    </td>
+                                    <td>@(string.IsNullOrEmpty(item.FacultyResponse) ? "-" : item.FacultyResponse)</td>
+                                    <td class="text-end pe-4">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#resolveModal-@item.Id">
+                                            <i class="fa-solid fa-pen-to-square me-1"></i> Xử lý
+                                        </button>
+
+                                        <!-- Resolve Modal -->
+                                        <div class="modal fade" id="resolveModal-@item.Id" tabindex="-1" aria-hidden="true">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content text-start">
+                                                    <form asp-action="Resolve" method="post">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title">Xử lý đơn phúc khảo</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                        </div>
+                                                        <div class="modal-body">
+                                                            <input type="hidden" name="Id" value="@item.Id" />
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Sinh viên: @item.StudentName (@item.StudentCode)</label>
+                                                                <div class="text-muted small">Môn: @item.CourseCode - @item.CourseTitle</div>
+                                                                <div class="text-muted small mt-1">Lý do: @item.Reason</div>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Kết quả quyết định</label>
+                                                                <select name="Status" class="form-select" required>
+                                                                    <option value="Approved">Chấp nhận (Approved)</option>
+                                                                    <option value="Rejected">Từ chối (Rejected)</option>
+                                                                </select>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                <label class="form-label fw-semibold">Phản hồi / Ghi chú</label>
+                                                                <textarea name="FacultyResponse" class="form-control" rows="3" placeholder="Nhập lý do hoặc phản hồi gửi sinh viên...">@item.FacultyResponse</textarea>
+                                                            </div>
+                                                        </div>
+                                                        <div class="modal-footer">
+                                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                                                            <button type="submit" class="btn btn-primary">Lưu kết quả</button>
+                                                        </div>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

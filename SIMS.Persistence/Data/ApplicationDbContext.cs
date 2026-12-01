@@ -21,10 +21,30 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
     public DbSet<Announcement> Announcements { get; set; }
     public DbSet<Attendance> Attendances { get; set; }
     public DbSet<TuitionFee> TuitionFees { get; set; }
+    public DbSet<UserNotification> UserNotifications { get; set; }
+    public DbSet<GradeAppeal> GradeAppeals { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.Entity<GradeAppeal>()
+            .HasOne(g => g.Student)
+            .WithMany()
+            .HasForeignKey(g => g.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<GradeAppeal>()
+            .HasOne(g => g.Course)
+            .WithMany()
+            .HasForeignKey(g => g.CourseId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.Entity<UserNotification>()
+            .HasOne(u => u.User)
+            .WithMany()
+            .HasForeignKey(u => u.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Soft delete
         //

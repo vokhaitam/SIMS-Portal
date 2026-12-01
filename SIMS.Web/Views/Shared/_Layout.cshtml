@@ -1,6 +1,7 @@
 @using Microsoft.AspNetCore.Identity
 @using SIMS.Domain.Entities
 @inject UserManager<AppUser> UserManager
+@inject SIMS.Application.Interfaces.INotificationService NotificationService
 <!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
@@ -77,6 +78,15 @@
                     <a class="side-link" asp-controller="Tuition" asp-action="Index" data-cmd-item="Quản lý Học phí" data-cmd-icon="fa-file-invoice-dollar">
                         <i class="fa-solid fa-file-invoice-dollar"></i><span>Học phí</span>
                     </a>
+                    <a class="side-link" asp-controller="GradeAppeals" asp-action="Index" data-cmd-item="Quản lý Phúc khảo điểm" data-cmd-icon="fa-clipboard-question">
+                        <i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo điểm</span>
+                    </a>
+                    <a class="side-link" asp-controller="Timetable" asp-action="Index" data-cmd-item="Lịch thời khóa biểu toàn trường" data-cmd-icon="fa-calendar-week">
+                        <i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span>
+                    </a>
+                    <a class="side-link" asp-controller="AuditLogs" asp-action="Index" data-cmd-item="Nhật ký hoạt động hệ thống" data-cmd-icon="fa-clock-rotate-left">
+                        <i class="fa-solid fa-clock-rotate-left"></i><span>Nhật ký hoạt động</span>
+                    </a>
                     <a class="side-link" asp-controller="Announcements" asp-action="Index" data-cmd-item="Quản lý Thông báo hệ thống" data-cmd-icon="fa-bullhorn">
                         <i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>
                     </a>
@@ -90,6 +100,12 @@
                     </a>
                     <a class="side-link" asp-controller="Attendance" asp-action="Index" data-cmd-item="Điểm danh lớp học phần" data-cmd-icon="fa-clipboard-user">
                         <i class="fa-solid fa-clipboard-user"></i><span>Điểm danh</span>
+                    </a>
+                    <a class="side-link" asp-controller="GradeAppeals" asp-action="Index" data-cmd-item="Giải quyết đơn phúc khảo" data-cmd-icon="fa-clipboard-question">
+                        <i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo điểm</span>
+                    </a>
+                    <a class="side-link" asp-controller="Timetable" asp-action="Index" data-cmd-item="Lịch thời khóa biểu giảng dạy" data-cmd-icon="fa-calendar-week">
+                        <i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span>
                     </a>
                     <a class="side-link" asp-controller="Home" asp-action="Announcements" data-cmd-item="Bảng tin Thông báo" data-cmd-icon="fa-bullhorn">
                         <i class="fa-solid fa-bullhorn"></i><span>Thông báo</span>
@@ -107,6 +123,12 @@
                     </a>
                     <a class="side-link" asp-controller="StudentPortal" asp-action="MyGrades" data-cmd-item="Bảng điểm & CPA cá nhân" data-cmd-icon="fa-chart-simple">
                         <i class="fa-solid fa-chart-simple"></i><span>Bảng điểm</span>
+                    </a>
+                    <a class="side-link" asp-controller="GradeAppeals" asp-action="Index" data-cmd-item="Gửi & Quản lý đơn phúc khảo" data-cmd-icon="fa-clipboard-question">
+                        <i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo điểm</span>
+                    </a>
+                    <a class="side-link" asp-controller="Timetable" asp-action="Index" data-cmd-item="Lịch thời khóa biểu học tập" data-cmd-icon="fa-calendar-week">
+                        <i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span>
                     </a>
                     <a class="side-link" asp-controller="Attendance" asp-action="History" data-cmd-item="Lịch sử điểm danh" data-cmd-icon="fa-calendar-check">
                         <i class="fa-solid fa-calendar-check"></i><span>Điểm danh</span>
@@ -200,10 +222,48 @@
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
-                        <a class="icon-button" title="Thông báo hệ thống" asp-controller="Home" asp-action="Announcements">
-                            <i class="fa-regular fa-bell"></i>
-                            <span class="notification-dot"></span>
-                        </a>
+                        var userId = UserManager.GetUserId(User);
+                        var unreadNotifications = userId != null ? await NotificationService.GetUserNotificationsAsync(userId) : Enumerable.Empty<SIMS.Application.DTOs.UserNotificationDto>();
+                        var unreadCount = unreadNotifications.Count(n => !n.IsRead);
+                        <div class="dropdown">
+                            <button class="icon-button position-relative" type="button" id="notificationDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false" title="Hộp thư thông báo cá nhân">
+                                <i class="fa-regular fa-bell"></i>
+                                @if (unreadCount > 0)
+                                {
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.65rem;">
+                                        @unreadCount
+                                    </span>
+                                }
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end shadow-lg p-0 border-0" style="width: 320px; max-height: 420px; overflow-y: auto;" aria-labelledby="notificationDropdownBtn">
+                                <div class="p-3 bg-primary text-white d-flex justify-content-between align-items-center">
+                                    <strong class="small"><i class="fa-solid fa-bell me-1"></i> Thông báo cá nhân</strong>
+                                    @if (unreadCount > 0)
+                                    {
+                                        <button type="button" class="btn btn-xs btn-light text-primary fw-semibold" id="markAllReadBtn" style="font-size: 0.75rem; padding: 2px 8px;">Đánh dấu đã đọc</button>
+                                    }
+                                </div>
+                                <div class="list-group list-group-flush">
+                                    @if (!unreadNotifications.Any())
+                                    {
+                                        <div class="text-center text-muted py-4 small">Không có thông báo nào</div>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var n in unreadNotifications.Take(10))
+                                        {
+                                            <div class="list-group-item list-group-item-action @(n.IsRead ? "" : "bg-light") px-3 py-2" data-notification-id="@n.Id" style="cursor: pointer;">
+                                                <div class="d-flex w-100 justify-content-between">
+                                                    <strong class="small @(n.IsRead ? "text-muted" : "text-dark")">@n.Title</strong>
+                                                    <small class="text-muted" style="font-size: 0.7rem;">@n.CreatedAt.ToString("dd/MM HH:mm")</small>
+                                                </div>
+                                                <p class="mb-1 small text-secondary text-truncate" style="max-width: 280px;">@n.Message</p>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
                     }
 
                     <partial name="_LoginPartial" />
@@ -216,22 +276,22 @@
                 {
                     <a class="qnav-pill" asp-controller="Students" asp-action="Index"><i class="fa-solid fa-user-graduate"></i><span>Sinh viên</span></a>
                     <a class="qnav-pill" asp-controller="AdminPortal" asp-action="Faculties"><i class="fa-solid fa-chalkboard-user"></i><span>Giảng viên</span></a>
-                    <a class="qnav-pill" asp-controller="AdminPortal" asp-action="Departments"><i class="fa-solid fa-building-columns"></i><span>Khoa</span></a>
                     <a class="qnav-pill" asp-controller="Courses" asp-action="Index"><i class="fa-solid fa-book-open"></i><span>Môn học</span></a>
-                    <a class="qnav-pill" asp-controller="Semesters" asp-action="Index"><i class="fa-solid fa-calendar-days"></i><span>Học kỳ</span></a>
-                    <a class="qnav-pill" asp-controller="Announcements" asp-action="Index"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                    <a class="qnav-pill" asp-controller="GradeAppeals" asp-action="Index"><i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo</span></a>
+                    <a class="qnav-pill" asp-controller="Timetable" asp-action="Index"><i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span></a>
                 }
                 @if (User.IsInRole("Faculty"))
                 {
-                    <a class="qnav-pill" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-chalkboard-user"></i><span>Lớp đang dạy</span></a>
-                    <a class="qnav-pill" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                    <a class="qnav-pill" asp-controller="Faculty" asp-action="Index"><i class="fa-solid fa-chalkboard-user"></i><span>Lớp dạy</span></a>
+                    <a class="qnav-pill" asp-controller="GradeAppeals" asp-action="Index"><i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo</span></a>
+                    <a class="qnav-pill" asp-controller="Timetable" asp-action="Index"><i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span></a>
                 }
                 @if (User.IsInRole("Student"))
                 {
                     <a class="qnav-pill" asp-controller="StudentPortal" asp-action="Profile"><i class="fa-solid fa-id-card"></i><span>Hồ sơ</span></a>
-                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="Registration"><i class="fa-solid fa-file-signature"></i><span>Đăng ký môn</span></a>
-                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="MyGrades"><i class="fa-solid fa-chart-simple"></i><span>Bảng điểm</span></a>
-                    <a class="qnav-pill" asp-controller="Home" asp-action="Announcements"><i class="fa-solid fa-bullhorn"></i><span>Thông báo</span></a>
+                    <a class="qnav-pill" asp-controller="StudentPortal" asp-action="Registration"><i class="fa-solid fa-file-signature"></i><span>Đăng ký</span></a>
+                    <a class="qnav-pill" asp-controller="GradeAppeals" asp-action="Index"><i class="fa-solid fa-clipboard-question"></i><span>Phúc khảo</span></a>
+                    <a class="qnav-pill" asp-controller="Timetable" asp-action="Index"><i class="fa-solid fa-calendar-week"></i><span>Thời khóa biểu</span></a>
                 }
             </nav>
 
@@ -309,6 +369,31 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- Notification Click Handlers -->
+    <script>
+        document.addEventListener("click", function (e) {
+            const item = e.target.closest("[data-notification-id]");
+            if (item) {
+                const id = item.getAttribute("data-notification-id");
+                fetch('/Notification/MarkAsRead?id=' + id, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        item.classList.remove("bg-light");
+                        const strong = item.querySelector("strong");
+                        if (strong) strong.classList.replace("text-dark", "text-muted");
+                    });
+            }
+            const markAll = e.target.closest("#markAllReadBtn");
+            if (markAll) {
+                fetch('/Notification/MarkAllAsRead', { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        location.reload();
+                    });
+            }
+        });
+    </script>
 
     <!-- SignalR Real-time Notification Toast & Client -->
     <div aria-live="polite" aria-atomic="true" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">

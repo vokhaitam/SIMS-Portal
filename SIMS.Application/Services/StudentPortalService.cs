@@ -161,13 +161,37 @@ public class StudentPortalService : IStudentPortalService
         return enrollments.Select(e => {
             var course = courses.FirstOrDefault(c => c.Id == e.CourseId);
             var sem = semesters.FirstOrDefault(s => s.Id == e.SemesterId);
+            var g = e.Grade;
+            string letter = "-";
+            double s4 = 0.0;
+            string status = "Đang học";
+            int credits = course?.Credits ?? 0;
+
+            if (g.HasValue)
+            {
+                var val = g.Value;
+                if (val >= 8.5) { letter = "A"; s4 = 4.0; }
+                else if (val >= 8.0) { letter = "B+"; s4 = 3.5; }
+                else if (val >= 7.0) { letter = "B"; s4 = 3.0; }
+                else if (val >= 6.5) { letter = "C+"; s4 = 2.5; }
+                else if (val >= 5.5) { letter = "C"; s4 = 2.0; }
+                else if (val >= 5.0) { letter = "D+"; s4 = 1.5; }
+                else if (val >= 4.0) { letter = "D"; s4 = 1.0; }
+                else { letter = "F"; s4 = 0.0; }
+
+                status = val >= 4.0 ? "Đạt" : "Chưa đạt";
+            }
+
             return new MyGradeDto
             {
                 CourseCode = course?.Code ?? "N/A",
                 CourseTitle = course?.Title ?? "N/A",
-                Credits = course?.Credits ?? 0,
+                Credits = credits,
                 SemesterName = sem?.Name ?? "N/A",
-                Grade = e.Grade
+                Grade = g,
+                LetterGrade = letter,
+                Scale4 = s4,
+                Status = status
             };
         }).OrderBy(g => g.SemesterName);
     }
@@ -190,8 +214,44 @@ public class StudentPortalService : IStudentPortalService
 
         var department = await _unitOfWork.Repository<Department>().GetByIdAsync(student.DepartmentId);
         var enrollments = (await _unitOfWork.Repository<Enrollment>().FindAsync(e => e.StudentId == student.Id)).ToList();
-        var courses = await _unitOfWork.Repository<Course>().GetAllAsync();
+        var courses = (await _unitOfWork.Repository<Course>().GetAllAsync()).ToList();
         var graded = enrollments.Where(e => e.Grade.HasValue).ToList();
+
+        double? cpa4 = null;
+        if (graded.Any())
+        {
+            double totalPoints = 0;
+            int totalCredits = 0;
+            foreach (var e in graded)
+            {
+                var c = courses.FirstOrDefault(x => x.Id == e.CourseId);
+                int cr = c?.Credits ?? 3;
+                double val = e.Grade!.Value;
+                double s4 = 0.0;
+                if (val >= 8.5) s4 = 4.0;
+                else if (val >= 8.0) s4 = 3.5;
+                else if (val >= 7.0) s4 = 3.0;
+                else if (val >= 6.5) s4 = 2.5;
+                else if (val >= 5.5) s4 = 2.0;
+                else if (val >= 5.0) s4 = 1.5;
+                else if (val >= 4.0) s4 = 1.0;
+
+                totalPoints += s4 * cr;
+                totalCredits += cr;
+            }
+            if (totalCredits > 0) cpa4 = Math.Round(totalPoints / totalCredits, 2);
+        }
+
+        string classification = "Chưa xếp loại";
+        if (cpa4.HasValue)
+        {
+            double c = cpa4.Value;
+            if (c >= 3.6) classification = "Xuất sắc";
+            else if (c >= 3.2) classification = "Giỏi";
+            else if (c >= 2.5) classification = "Khá";
+            else if (c >= 2.0) classification = "Trung bình";
+            else classification = "Yếu / Cảnh báo học vụ";
+        }
 
         return new StudentDashboardDto
         {
@@ -199,8 +259,10 @@ public class StudentPortalService : IStudentPortalService
             DepartmentName = department?.Name ?? "N/A",
             EnrolledCourseCount = enrollments.Count,
             CompletedCourseCount = graded.Count,
-            EarnedCredits = graded.Where(e => e.Grade >= 5).Sum(e => courses.FirstOrDefault(c => c.Id == e.CourseId)?.Credits ?? 0),
-            AverageGrade = graded.Count == 0 ? null : Math.Round(graded.Average(e => e.Grade!.Value), 2)
+            EarnedCredits = graded.Where(e => e.Grade >= 4.0).Sum(e => courses.FirstOrDefault(c => c.Id == e.CourseId)?.Credits ?? 0),
+            AverageGrade = graded.Count == 0 ? null : Math.Round(graded.Average(e => e.Grade!.Value), 2),
+            Cpa4 = cpa4,
+            AcademicClassification = classification
         };
     }
 }

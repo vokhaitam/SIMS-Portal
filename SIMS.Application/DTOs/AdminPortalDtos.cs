@@ -108,6 +108,8 @@ public class StudentDashboardDto
     public int CompletedCourseCount { get; set; }
     public int EarnedCredits { get; set; }
     public double? AverageGrade { get; set; }
+    public double? Cpa4 { get; set; }
+    public string AcademicClassification { get; set; } = "Chưa xếp loại";
 }
 
 public class AdminDashboardAnalyticsDto

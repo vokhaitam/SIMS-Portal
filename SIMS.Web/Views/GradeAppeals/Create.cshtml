@@ -1,0 +1,45 @@
+@model SIMS.Application.DTOs.CreateGradeAppealDto
+@{
+    ViewData["Title"] = "Gửi đơn phúc khảo";
+    var courses = ViewBag.EnrolledCourses as IEnumerable<SIMS.Application.DTOs.CourseDto> ?? Enumerable.Empty<SIMS.Application.DTOs.CourseDto>();
+}
+
+<div class="container-fluid py-4" style="max-width: 700px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-primary text-white py-3">
+            <h4 class="mb-0 fs-5"><i class="fa-solid fa-file-signature me-2"></i> Gửi đơn phúc khảo điểm</h4>
+        </div>
+        <div class="card-body p-4">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CourseId" class="form-label fw-semibold">Chọn môn học cần phúc khảo</label>
+                    <select asp-for="CourseId" class="form-select" required>
+                        <option value="">-- Chọn môn học đã đăng ký --</option>
+                        @foreach (var c in courses)
+                        {
+                            <option value="@c.Id">@c.Code - @c.Title (@c.Credits tín chỉ)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="CourseId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Reason" class="form-label fw-semibold">Lý do phúc khảo chi tiết</label>
+                    <textarea asp-for="Reason" class="form-control" rows="5" placeholder="Trình bày lý do xin phúc khảo (ví dụ: thắc mắc điểm thành phần, bài kiểm tra giữa kỳ, điểm tổng kết...)" required></textarea>
+                    <span asp-validation-for="Reason" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Quay lại
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="fa-solid fa-paper-plane me-1"></i> Gửi đơn phúc khảo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -13,6 +13,10 @@
         <p>@ViewBag.CourseTitle — nhập điểm tổng kết (thang 10) và tự động phân loại học lực theo thời gian thực.</p>
     </div>
     <div class="heading-actions">
+        <form asp-action="ExportCourseGradesCsv" asp-route-id="@ViewBag.CourseId" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-file-excel me-2"></i>Xuất Excel (CSV)</button>
+        </form>
         <button onclick="window.print()" class="btn btn-light"><i class="fa-solid fa-print me-2"></i>In bảng điểm</button>
         <a asp-action="Index" class="btn btn-outline-primary"><i class="fa-solid fa-arrow-left me-2"></i>Danh sách lớp</a>
     </div>

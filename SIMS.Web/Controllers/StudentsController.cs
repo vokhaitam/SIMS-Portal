@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using SIMS.Application.DTOs;
 using SIMS.Application.Interfaces;
 using SIMS.Domain.Entities;
+using System.Security.Claims;
 
 namespace SIMS.Web.Controllers;
 
@@ -13,11 +14,13 @@ public class StudentsController : Controller
 {
     private readonly IStudentService _studentService;
     private readonly UserManager<AppUser> _userManager;
+    private readonly IAuditService _auditService;
 
-    public StudentsController(IStudentService studentService, UserManager<AppUser> userManager)
+    public StudentsController(IStudentService studentService, UserManager<AppUser> userManager, IAuditService auditService)
     {
         _studentService = studentService;
         _userManager = userManager;
+        _auditService = auditService;
     }
 
     public async Task<IActionResult> Index()
@@ -58,6 +61,10 @@ public class StudentsController : Controller
                 // 2. Create Student Entity
                 model.UserId = newUser.Id;
                 await _studentService.CreateStudentAsync(model);
+
+                var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "admin";
+                var adminName = User.Identity?.Name ?? "Admin";
+                await _auditService.LogActionAsync(adminId, adminName, "Create", "Student", model.StudentId, $"Tạo sinh viên mới: {model.FirstName} {model.LastName} ({model.StudentId})");
 
                 TempData["SuccessMessage"] = "Student created successfully!";
                 return RedirectToAction(nameof(Index));
@@ -115,6 +122,10 @@ public class StudentsController : Controller
                 }
             }
 
+            var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "admin";
+            var adminName = User.Identity?.Name ?? "Admin";
+            await _auditService.LogActionAsync(adminId, adminName, "Update", "Student", model.Id.ToString(), $"Cập nhật thông tin sinh viên ID {model.Id} ({model.FirstName} {model.LastName})");
+
             TempData["SuccessMessage"] = "Student updated successfully!";
             return RedirectToAction(nameof(Index));
         }
@@ -130,8 +141,6 @@ public class StudentsController : Controller
         var student = await _studentService.GetStudentByIdAsync(id);
         if (student == null) return NotFound();
 
-        // Soft-delete the student first: this keeps enrollment rows intact (FK Restrict)
-        // and sets Student.UserId = NULL once the Identity account is removed.
         var deleted = await _studentService.DeleteStudentAsync(id);
         if (!deleted)
         {
@@ -147,6 +156,10 @@ public class StudentsController : Controller
                 await _userManager.DeleteAsync(appUser);
             }
         }
+
+        var adminId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "admin";
+        var adminName = User.Identity?.Name ?? "Admin";
+        await _auditService.LogActionAsync(adminId, adminName, "Delete", "Student", id.ToString(), $"Xóa sinh viên ID {id} ({student.StudentId})");
 
         TempData["SuccessMessage"] = "Student deleted successfully!";
         return RedirectToAction(nameof(Index));

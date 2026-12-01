@@ -13,11 +13,13 @@ public class FacultyController : Controller
 {
     private readonly IFacultyService _facultyService;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IAuditService _auditService;
 
-    public FacultyController(IFacultyService facultyService, IUnitOfWork unitOfWork)
+    public FacultyController(IFacultyService facultyService, IUnitOfWork unitOfWork, IAuditService auditService)
     {
         _facultyService = facultyService;
         _unitOfWork = unitOfWork;
+        _auditService = auditService;
     }
 
     public async Task<IActionResult> Index()
@@ -95,6 +97,11 @@ public class FacultyController : Controller
         if (ModelState.IsValid)
         {
             await _facultyService.UpdateGradesAsync(updates);
+
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "faculty";
+            var userName = User.Identity?.Name ?? "Faculty";
+            await _auditService.LogActionAsync(userId, userName, "GradeUpdate", "Course", courseId.ToString(), $"Cập nhật bảng điểm cho lớp học phần ID {courseId}");
+
             TempData["SuccessMessage"] = "Đã lưu bảng điểm thành công.";
         }
         else
@@ -103,5 +110,32 @@ public class FacultyController : Controller
         }
 
         return RedirectToAction(nameof(CourseGrades), new { id = courseId });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExportCourseGradesCsv(Guid id)
+    {
+        var course = await _facultyService.GetCourseByIdAsync(id);
+        if (course == null) return NotFound();
+
+        var grades = (await _facultyService.GetCourseGradesAsync(id)).ToList();
+        var students = await _unitOfWork.Repository<Student>().GetAllAsync();
+        var users = await _unitOfWork.Repository<AppUser>().GetAllAsync();
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("Mã sinh viên,Họ và tên,Điểm số (Thang 10),Điểm chữ,Trạng thái");
+        foreach (var g in grades)
+        {
+            var student = students.FirstOrDefault(s => s.Id == g.StudentId);
+            var user = users.FirstOrDefault(u => u.Id == student?.UserId);
+            var name = user is null ? g.StudentName : $"{user.FirstName} {user.LastName}";
+            var letter = g.Grade.HasValue ? (g.Grade >= 8.5 ? "A" : g.Grade >= 7 ? "B" : g.Grade >= 5 ? "C" : "D") : "-";
+            var status = !g.Grade.HasValue ? "Chưa có điểm" : (g.Grade >= 5 ? "Đạt" : "Chưa đạt");
+            sb.AppendLine($"\"{g.StudentCode}\",\"{name}\",{g.Grade?.ToString("0.0") ?? "-"},{letter},{status}");
+        }
+
+        var bytes = System.Text.Encoding.UTF8.GetPreamble().Concat(System.Text.Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        return File(bytes, "text/csv", $"BangDiem_Lop_{course.Code}_{DateTime.Now:yyyyMMdd}.csv");
     }
 }
