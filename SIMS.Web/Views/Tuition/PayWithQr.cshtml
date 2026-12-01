@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Thanh toán học phí qua VietQR";
     var bankId = Configuration["VietQR:BankId"] ?? "KLB";
-    var accountNo = Configuration["VietQR:AccountNo"] ?? "0000782778";
+    var accountNo = Configuration["VietQR:AccountNo"] ?? "101499100004650331";
     var accountName = Configuration["VietQR:AccountName"] ?? "VO KHAI TAM";
     var template = Configuration["VietQR:Template"] ?? "compact2";
     var remaining = Model.TotalAmount - Model.PaidAmount;

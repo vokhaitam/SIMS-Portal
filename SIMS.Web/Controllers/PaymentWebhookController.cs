@@ -35,6 +35,12 @@ public class PaymentWebhookController : ControllerBase
         if (dto == null || string.IsNullOrEmpty(dto.Content))
             return BadRequest(new { success = false, message = "Invalid webhook payload" });
 
+        if (!string.IsNullOrEmpty(dto.TransferType) &&
+            !string.Equals(dto.TransferType, "in", StringComparison.OrdinalIgnoreCase))
+        {
+            return Ok(new { success = true });
+        }
+
         var success = await _tuitionService.ProcessWebhookPaymentAsync(dto.Content, dto.TransferAmount);
         if (success)
         {

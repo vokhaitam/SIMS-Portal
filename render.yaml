@@ -20,6 +20,6 @@ services:
       - key: VietQR__BankId
         value: KLB
       - key: VietQR__AccountNo
-        value: "0000782778"
+        value: "101499100004650331"
       - key: VietQR__AccountName
         value: "VO KHAI TAM"
