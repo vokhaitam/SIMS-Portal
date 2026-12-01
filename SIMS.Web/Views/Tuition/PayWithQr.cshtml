@@ -7,7 +7,7 @@
     var accountName = Configuration["VietQR:AccountName"] ?? "VO KHAI TAM";
     var template = Configuration["VietQR:Template"] ?? "compact2";
     var remaining = Model.TotalAmount - Model.PaidAmount;
-    var content = $"SIMS HOCPHI {Model.SemesterName}";
+    var content = $"SIMS HOCPHI {Model.StudentCode} {Model.SemesterName}";
     var qrUrl = $"https://img.vietqr.io/image/{bankId}-{accountNo}-{template}.png?amount={remaining}&addInfo={Uri.EscapeDataString(content)}&accountName={Uri.EscapeDataString(accountName)}";
 }
 
@@ -38,13 +38,7 @@
 
             <div class="alert alert-warning small text-start mb-3">
                 <div class="spinner-border spinner-border-sm text-warning me-2" role="status"></div>
-                <strong>Đang chờ thanh toán tự động...</strong> Hoặc bạn có thể bấm nút xác nhận bên dưới sau khi đã chuyển khoản thành công trên app ngân hàng.
-            </div>
-
-            <div class="d-grid gap-2 mb-2">
-                <button type="button" id="confirmTestBtn" class="btn btn-success fw-semibold py-2">
-                    <i class="fa-solid fa-check-circle me-2"></i>Xác nhận đã chuyển khoản thành công
-                </button>
+                <strong>Đang chờ ngân hàng xác nhận tự động...</strong> Sau khi bạn chuyển khoản đúng số tiền và nội dung trên, hệ thống sẽ tự động cập nhật trạng thái hoàn tất.
             </div>
 
             <a asp-action="MyTuition" class="btn btn-outline-secondary btn-sm w-100">Quay lại danh sách học phí</a>
@@ -78,43 +72,20 @@
             .withAutomaticReconnect()
             .build();
 
-        connection.on("PaymentConfirmed", function (data) {
-            clearInterval(pollInterval);
-            showSuccessAndRedirect();
+        connection.on("PaymentConfirmed", async function () {
+            try {
+                const res = await fetch(checkUrl);
+                const data = await res.json();
+                if (data.isPaid) {
+                    clearInterval(pollInterval);
+                    showSuccessAndRedirect();
+                }
+            } catch (e) {
+                console.error(e);
+            }
         });
 
         connection.start().catch(err => console.error(err));
-
-        // 3. Manual confirmation button for testing/local environment
-        const confirmTestBtn = document.getElementById('confirmTestBtn');
-        if (confirmTestBtn) {
-            confirmTestBtn.addEventListener('click', async function() {
-                confirmTestBtn.disabled = true;
-                confirmTestBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i>Đang đối soát giao dịch ngân hàng...';
-                try {
-                    const res = await fetch('@Url.Action("ConfirmTestPayment", "Tuition", new { id = Model.Id })', {
-                        method: 'POST',
-                        headers: {
-                            'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
-                        }
-                    });
-                    const data = await res.json();
-                    if (data.success) {
-                        clearInterval(pollInterval);
-                        showSuccessAndRedirect();
-                    } else {
-                        alert('Không thể xác nhận thanh toán.');
-                        confirmTestBtn.disabled = false;
-                        confirmTestBtn.innerHTML = '<i class="fa-solid fa-check-circle me-2"></i>Xác nhận đã chuyển khoản thành công';
-                    }
-                } catch (e) {
-                    console.error(e);
-                    alert('Lỗi kết nối đến máy chủ.');
-                    confirmTestBtn.disabled = false;
-                    confirmTestBtn.innerHTML = '<i class="fa-solid fa-check-circle me-2"></i>Xác nhận đã chuyển khoản thành công';
-                }
-            });
-        }
 
         function showSuccessAndRedirect() {
             const card = document.getElementById('paymentCard');

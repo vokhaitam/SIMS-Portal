@@ -102,16 +102,6 @@ public class TuitionController : Controller
         return Json(new { isPaid = fee.IsPaid, paidAmount = fee.PaidAmount });
     }
 
-    [Authorize(Roles = "Student")]
-    [HttpPost]
-    public async Task<IActionResult> ConfirmTestPayment(Guid id)
-    {
-        var fee = await _tuitionService.GetByIdAsync(id);
-        if (fee == null) return NotFound(new { success = false });
-        await _tuitionService.RecordPaymentAsync(id, fee.TotalAmount);
-        return Json(new { success = true });
-    }
-
     [Authorize(Roles = "Administrator")]
     [HttpPost]
     [ValidateAntiForgeryToken]
