@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SIMS.Domain.Entities;
@@ -71,31 +72,60 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddDefaultUI()
     .AddDefaultTokenProviders();
 
-// Add Google social login (optional - only enabled when ClientId/ClientSecret are configured)
-var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
-var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
-var googleEnabled = !string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret);
-
+// Add social login providers (Google, Facebook, GitHub, Microsoft - enabled when credentials are configured)
 ExternalLoginConfig.Configure(builder.Configuration);
 
-if (googleEnabled)
+var authBuilder = builder.Services.AddAuthentication();
+
+if (ExternalLoginConfig.GoogleEnabled)
 {
-    builder.Services
-        .AddAuthentication(options =>
-        {
-            options.DefaultScheme = IdentityConstants.ApplicationScheme;
-            options.DefaultChallengeScheme = GoogleDefaults.AuthenticationScheme;
-        })
-        .AddGoogle(options =>
-        {
-            options.ClientId = googleClientId!;
-            options.ClientSecret = googleClientSecret!;
-            options.CallbackPath = "/signin-google";
-            options.SaveTokens = true;
-            options.Scope.Clear();
-            options.Scope.Add("email");
-            options.Scope.Add("profile");
-        });
+    authBuilder.AddGoogle(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Google:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Google:ClientSecret"]!;
+        options.CallbackPath = "/signin-google";
+        options.SaveTokens = true;
+        options.Scope.Clear();
+        options.Scope.Add("email");
+        options.Scope.Add("profile");
+    });
+}
+
+if (ExternalLoginConfig.FacebookEnabled)
+{
+    authBuilder.AddFacebook(options =>
+    {
+        options.AppId = builder.Configuration["Authentication:Facebook:AppId"]!;
+        options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]!;
+        options.CallbackPath = "/signin-facebook";
+        options.SaveTokens = true;
+        options.Scope.Add("email");
+        options.Fields.Add("email");
+        options.Fields.Add("name");
+    });
+}
+
+if (ExternalLoginConfig.GitHubEnabled)
+{
+    authBuilder.AddGitHub(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]!;
+        options.CallbackPath = "/signin-github";
+        options.SaveTokens = true;
+        options.Scope.Add("user:email");
+    });
+}
+
+if (ExternalLoginConfig.MicrosoftEnabled)
+{
+    authBuilder.AddMicrosoftAccount(options =>
+    {
+        options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"]!;
+        options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"]!;
+        options.CallbackPath = "/signin-microsoft";
+        options.SaveTokens = true;
+    });
 }
 
 // Add DI for Repositories and Unit of Work
@@ -139,6 +169,15 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "An error occurred seeding the DB.");
     }
 }
+
+// Trust reverse proxy headers (required for HTTPS OAuth callbacks on Render)
+var forwardedOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+};
+forwardedOptions.KnownNetworks.Clear();
+forwardedOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedOptions);
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

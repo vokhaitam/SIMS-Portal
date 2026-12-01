@@ -6,7 +6,12 @@ namespace SIMS.Web.Areas.Identity.Pages.Account;
 /// </summary>
 public static class ExternalLoginConfig
 {
-    public static bool IsEnabled { get; private set; }
+    public static bool GoogleEnabled { get; private set; }
+    public static bool FacebookEnabled { get; private set; }
+    public static bool GitHubEnabled { get; private set; }
+    public static bool MicrosoftEnabled { get; private set; }
+
+    public static bool IsEnabled => GoogleEnabled || FacebookEnabled || GitHubEnabled || MicrosoftEnabled;
 
     public static string DefaultRole { get; private set; } = "Student";
 
@@ -15,8 +20,17 @@ public static class ExternalLoginConfig
 
     public static void Configure(IConfiguration configuration)
     {
-        IsEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientId"])
-                    && !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientSecret"]);
+        GoogleEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientId"])
+                        && !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientSecret"]);
+
+        FacebookEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppId"])
+                          && !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppSecret"]);
+
+        GitHubEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientId"])
+                        && !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientSecret"]);
+
+        MicrosoftEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Microsoft:ClientId"])
+                           && !string.IsNullOrWhiteSpace(configuration["Authentication:Microsoft:ClientSecret"]);
 
         DefaultRole = configuration["Authentication:Google:DefaultRole"] ?? "Student";
 
@@ -25,6 +39,15 @@ public static class ExternalLoginConfig
             ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
             : new Dictionary<string, string>(rules, StringComparer.OrdinalIgnoreCase);
     }
+
+    public static bool IsProviderEnabled(string? provider) => provider?.ToLowerInvariant() switch
+    {
+        "google" => GoogleEnabled,
+        "facebook" => FacebookEnabled,
+        "github" => GitHubEnabled,
+        "microsoft" => MicrosoftEnabled,
+        _ => false
+    };
 
     public static string ResolveRole(string email)
     {

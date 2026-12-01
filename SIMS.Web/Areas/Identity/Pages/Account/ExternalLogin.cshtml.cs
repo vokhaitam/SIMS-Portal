@@ -20,9 +20,9 @@ public class ExternalLoginModel : PageModel
 
     public IActionResult OnGet(string provider, string? returnUrl = null)
     {
-        if (!ExternalLoginConfig.IsEnabled)
+        if (!ExternalLoginConfig.IsProviderEnabled(provider))
         {
-            TempData["ErrorMessage"] = "Tính năng đăng nhập bằng Google chưa được cấu hình.";
+            TempData["ErrorMessage"] = $"Đăng nhập bằng {provider} chưa được cấu hình ClientId/ClientSecret trên máy chủ.";
             return RedirectToPage("./Login", new { returnUrl });
         }
 

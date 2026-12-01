@@ -1,0 +1,86 @@
+@page
+@model RegisterModel
+@{
+    Layout = "~/Views/Shared/_AuthLayout.cshtml";
+    ViewData["Title"] = "Đăng ký tài khoản";
+}
+
+<div class="auth-card">
+    <div class="auth-head">
+        <span class="auth-mark"><i class="fa-solid fa-user-plus"></i></span>
+        <h1>Đăng ký tài khoản</h1>
+        <p>Tạo tài khoản sinh viên mới hoặc đăng ký nhanh qua mạng xã hội.</p>
+    </div>
+
+    <div class="auth-body">
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.FullName" class="form-label">Họ và tên</label>
+                <div class="input-icon">
+                    <i class="fa-regular fa-user"></i>
+                    <input asp-for="Input.FullName" class="form-control" placeholder="Nguyễn Văn A" />
+                </div>
+                <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label">Email</label>
+                <div class="input-icon">
+                    <i class="fa-regular fa-envelope"></i>
+                    <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="name@example.com" />
+                </div>
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label">Mật khẩu</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Ít nhất 6 ký tự" />
+                </div>
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label">Xác nhận mật khẩu</label>
+                <div class="input-icon">
+                    <i class="fa-solid fa-lock"></i>
+                    <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Nhập lại mật khẩu" />
+                </div>
+                <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 mb-3">Đăng ký ngay <i class="fa-solid fa-arrow-right ms-1"></i></button>
+        </form>
+
+        <div class="auth-divider"><span>Hoặc đăng ký nhanh với</span></div>
+        <div class="row g-2 mb-3">
+            <div class="col-6">
+                <a class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Google" asp-route-returnUrl="@Model.ReturnUrl">
+                    <i class="fa-brands fa-google"></i><span>Google</span>
+                </a>
+            </div>
+            <div class="col-6">
+                <a class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Facebook" asp-route-returnUrl="@Model.ReturnUrl">
+                    <i class="fa-brands fa-facebook-f"></i><span>Facebook</span>
+                </a>
+            </div>
+            <div class="col-6">
+                <a class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="GitHub" asp-route-returnUrl="@Model.ReturnUrl">
+                    <i class="fa-brands fa-github"></i><span>GitHub</span>
+                </a>
+            </div>
+            <div class="col-6">
+                <a class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Microsoft" asp-route-returnUrl="@Model.ReturnUrl">
+                    <i class="fa-brands fa-microsoft"></i><span>Microsoft</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="text-center small text-muted">
+            Đã có tài khoản? <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold text-decoration-none">Đăng nhập ngay</a>
+        </div>
+    </div>
+</div>

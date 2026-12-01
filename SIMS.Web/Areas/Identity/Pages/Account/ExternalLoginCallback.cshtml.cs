@@ -59,7 +59,7 @@ public class ExternalLoginCallbackModel : PageModel
 
         if (string.IsNullOrWhiteSpace(email))
         {
-            TempData["ErrorMessage"] = "Tài khoản Google không cung cấp địa chỉ email.";
+            TempData["ErrorMessage"] = $"Tài khoản {info.LoginProvider} không cung cấp địa chỉ email. Vui lòng bật chia sẻ email hoặc dùng tài khoản khác.";
             return RedirectToPage("./Login", new { returnUrl });
         }
 
@@ -69,9 +69,15 @@ public class ExternalLoginCallbackModel : PageModel
             user = await CreateUserAsync(info, email);
             if (user == null)
             {
-                TempData["ErrorMessage"] = "Không thể tạo tài khoản từ đăng nhập Google.";
+                TempData["ErrorMessage"] = $"Không thể tạo tài khoản từ đăng nhập {info.LoginProvider}.";
                 return RedirectToPage("./Login", new { returnUrl });
             }
+        }
+
+        var existingLogins = await _userManager.GetLoginsAsync(user);
+        if (!existingLogins.Any(l => l.LoginProvider == info.LoginProvider && l.ProviderKey == info.ProviderKey))
+        {
+            await _userManager.AddLoginAsync(user, info);
         }
 
         await _signInManager.SignInAsync(user, isPersistent: false);
