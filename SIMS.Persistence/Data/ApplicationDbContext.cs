@@ -115,6 +115,12 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
             .HasForeignKey(s => s.DepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        var isNpgsql = Database.IsNpgsql();
+        var activeFilter = isNpgsql ? "\"IsDeleted\" = false" : "[IsDeleted] = 0";
+        var userActiveFilter = isNpgsql
+            ? "\"UserId\" IS NOT NULL AND \"IsDeleted\" = false"
+            : "[UserId] IS NOT NULL AND [IsDeleted] = 0";
+
         // A user account can only be linked to one student profile / one faculty profile.
         // These unique indexes prevent duplicate rows when two requests race (e.g. parallel
         // Google OAuth callbacks for the same account).
@@ -122,20 +128,20 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         builder.Entity<Student>()
             .HasIndex(s => s.UserId)
             .IsUnique()
-            .HasFilter("[UserId] IS NOT NULL AND [IsDeleted] = 0")
+            .HasFilter(userActiveFilter)
             .HasDatabaseName("IX_Students_UserId");
 
         builder.Entity<Faculty>()
             .HasIndex(f => f.UserId)
             .IsUnique()
-            .HasFilter("[UserId] IS NOT NULL AND [IsDeleted] = 0")
+            .HasFilter(userActiveFilter)
             .HasDatabaseName("IX_Faculties_UserId");
 
         // Student code must be unique.
         builder.Entity<Student>()
             .HasIndex(s => s.StudentId)
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0")
+            .HasFilter(activeFilter)
             .HasDatabaseName("IX_Students_StudentId");
 
         // Attendance & Tuition configuration
@@ -154,7 +160,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         builder.Entity<Attendance>()
             .HasIndex(a => new { a.StudentId, a.CourseId, a.Date })
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0")
+            .HasFilter(activeFilter)
             .HasDatabaseName("IX_Attendances_Student_Course_Date");
 
         builder.Entity<TuitionFee>()
@@ -180,7 +186,7 @@ public class ApplicationDbContext : IdentityDbContext<AppUser>
         builder.Entity<TuitionFee>()
             .HasIndex(t => new { t.StudentId, t.SemesterId })
             .IsUnique()
-            .HasFilter("[IsDeleted] = 0")
+            .HasFilter(activeFilter)
             .HasDatabaseName("IX_TuitionFees_Student_Semester");
     }
 }
