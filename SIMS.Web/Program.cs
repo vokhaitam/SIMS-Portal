@@ -10,11 +10,53 @@ using SIMS.Application.Interfaces;
 using SIMS.Application.Services;
 using SIMS.Web.Areas.Identity.Pages.Account;
 
+// Allow DateTime without explicit UTC kind in PostgreSQL
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add Database
+// Add Database (supports PostgreSQL on Render and SQL Server locally)
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(rawConnectionString))
+{
+    rawConnectionString = Environment.GetEnvironmentVariable("DATABASE_URL");
+}
+
+static bool IsPostgresConnection(string? conn) =>
+    !string.IsNullOrWhiteSpace(conn) &&
+    (conn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+     conn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase) ||
+     conn.Contains("Host=", StringComparison.OrdinalIgnoreCase));
+
+static string NormalizePostgresConnection(string conn)
+{
+    if (!conn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !conn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return conn;
+    }
+
+    var uri = new Uri(conn);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var username = Uri.UnescapeDataString(userInfo[0]);
+    var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty;
+    var database = uri.AbsolutePath.TrimStart('/');
+    var port = uri.Port > 0 ? uri.Port : 5432;
+
+    return $"Host={uri.Host};Port={port};Database={database};Username={username};Password={password};SSL Mode=Prefer;Trust Server Certificate=true";
+}
+
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+{
+    if (IsPostgresConnection(rawConnectionString))
+    {
+        options.UseNpgsql(NormalizePostgresConnection(rawConnectionString!));
+    }
+    else
+    {
+        options.UseSqlServer(rawConnectionString);
+    }
+});
 
 // Add Identity
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>

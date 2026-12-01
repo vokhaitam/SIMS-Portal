@@ -1,3 +1,8 @@
+databases:
+  - name: sims-db
+    plan: free
+    region: singapore
+
 services:
   - type: web
     name: sims-academic-portal
@@ -9,7 +14,9 @@ services:
       - key: ASPNETCORE_ENVIRONMENT
         value: Production
       - key: ConnectionStrings__DefaultConnection
-        sync: false
+        fromDatabase:
+          name: sims-db
+          property: connectionString
       - key: VietQR__BankId
         value: KLB
       - key: VietQR__AccountNo

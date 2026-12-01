@@ -14,7 +14,14 @@ public static class DbInitializer
         var context = serviceProvider.GetRequiredService<ApplicationDbContext>();
 
         // Ensure database is created
-        await context.Database.MigrateAsync();
+        if (context.Database.IsNpgsql())
+        {
+            await context.Database.EnsureCreatedAsync();
+        }
+        else
+        {
+            await context.Database.MigrateAsync();
+        }
 
         string[] roleNames = { "Administrator", "Faculty", "Student" };
         foreach (var roleName in roleNames)
