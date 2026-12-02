@@ -100,49 +100,51 @@ public static class DbInitializer
         }
         await context.SaveChangesAsync();
 
-        // 4. Create Students (10 students)
-        var studentsData = new[]
+        // 4. Remove previously seeded dummy students (keep real registered users intact)
+        var demoStudentEmails = new[]
         {
-            new { Email = "student@sims.com", First = "Jane", Last = "Smith", SId = "SE12345", Dept = seDept.Id },
-            new { Email = "se11111@sims.com", First = "Nguyen", Last = "Van A", SId = "SE11111", Dept = seDept.Id },
-            new { Email = "se22222@sims.com", First = "Tran", Last = "Thi B", SId = "SE22222", Dept = seDept.Id },
-            new { Email = "se33333@sims.com", First = "Le", Last = "Hoang C", SId = "SE33333", Dept = seDept.Id },
-            new { Email = "se44444@sims.com", First = "Pham", Last = "Minh D", SId = "SE44444", Dept = seDept.Id },
-            new { Email = "ba55555@sims.com", First = "Vo", Last = "Thi E", SId = "BA55555", Dept = baDept.Id },
-            new { Email = "ba66666@sims.com", First = "Dang", Last = "Khoa", SId = "BA66666", Dept = baDept.Id },
-            new { Email = "ba77777@sims.com", First = "Bui", Last = "Ngoc", SId = "BA77777", Dept = baDept.Id },
-            new { Email = "gd88888@sims.com", First = "Ho", Last = "Tuan", SId = "GD88888", Dept = gdDept.Id },
-            new { Email = "gd99999@sims.com", First = "Do", Last = "Quyen", SId = "GD99999", Dept = gdDept.Id }
+            "student@sims.com",
+            "se11111@sims.com",
+            "se22222@sims.com",
+            "se33333@sims.com",
+            "se44444@sims.com",
+            "ba55555@sims.com",
+            "ba66666@sims.com",
+            "ba77777@sims.com",
+            "gd88888@sims.com",
+            "gd99999@sims.com"
         };
 
-        foreach (var s in studentsData)
+        var demoUsers = await context.Users
+            .Where(u => u.Email != null && demoStudentEmails.Contains(u.Email))
+            .ToListAsync();
+
+        if (demoUsers.Count > 0)
         {
-            var user = await userManager.FindByEmailAsync(s.Email);
-            if (user == null)
+            var demoUserIds = demoUsers.Select(u => u.Id).ToList();
+            var demoStudents = await context.Students
+                .IgnoreQueryFilters()
+                .Where(s => demoUserIds.Contains(s.UserId))
+                .ToListAsync();
+
+            if (demoStudents.Count > 0)
             {
-                user = new AppUser { UserName = s.Email, Email = s.Email, EmailConfirmed = true, FirstName = s.First, LastName = s.Last };
-                await userManager.CreateAsync(user, "Student@123"); // Note: Using standard password for demo
-                await userManager.AddToRoleAsync(user, "Student");
+                var demoStudentIds = demoStudents.Select(s => s.Id).ToList();
+
+                context.GradeAppeals.RemoveRange(await context.GradeAppeals.IgnoreQueryFilters().Where(g => demoStudentIds.Contains(g.StudentId)).ToListAsync());
+                context.Attendances.RemoveRange(await context.Attendances.IgnoreQueryFilters().Where(a => demoStudentIds.Contains(a.StudentId)).ToListAsync());
+                context.TuitionFees.RemoveRange(await context.TuitionFees.IgnoreQueryFilters().Where(t => demoStudentIds.Contains(t.StudentId)).ToListAsync());
+                context.AcademicRecords.RemoveRange(await context.AcademicRecords.IgnoreQueryFilters().Where(r => demoStudentIds.Contains(r.StudentId)).ToListAsync());
+                context.Enrollments.RemoveRange(await context.Enrollments.IgnoreQueryFilters().Where(e => demoStudentIds.Contains(e.StudentId)).ToListAsync());
+                context.Students.RemoveRange(demoStudents);
+                await context.SaveChangesAsync();
             }
 
-            // NOTE: check by UserId OR StudentId so a soft-deleted profile is not recreated
-            // (and to respect the unique indexes IX_Students_UserId / IX_Students_StudentId).
-            var existingStudent = await context.Students
-                .FirstOrDefaultAsync(x => x.UserId == user.Id || x.StudentId == s.SId);
-
-            if (existingStudent == null)
+            foreach (var u in demoUsers)
             {
-                context.Students.Add(new Student { UserId = user.Id, StudentId = s.SId, DateOfBirth = new DateTime(2002, 1, 1), Address = "Vietnam", EnrollmentDate = DateTime.UtcNow.AddYears(-1), DepartmentId = s.Dept });
-            }
-            else if (existingStudent.IsDeleted)
-            {
-                // Revive the soft-deleted profile instead of creating a duplicate row.
-                existingStudent.IsDeleted = false;
-                existingStudent.UserId = user.Id;
-                existingStudent.DepartmentId = s.Dept;
+                await userManager.DeleteAsync(u);
             }
         }
-        await context.SaveChangesAsync();
 
         // 5. Create Courses (5 courses)
         var f1 = await context.Faculties.FirstOrDefaultAsync(f => f.FacultyId == "F123");
@@ -193,27 +195,6 @@ public static class DbInitializer
         else
         {
             springSemester.IsDeleted = false;
-        }
-        await context.SaveChangesAsync();
-
-        // 7. Enroll Students in Courses
-        var semesterFall = await context.Semesters.FirstAsync(s => s.Name == "Fall 2026");
-        var semesterSpring = await context.Semesters.FirstAsync(s => s.Name == "Spring 2026");
-        var allStudents = await context.Students.Where(s => !s.IsDeleted).ToListAsync();
-        var prn211 = await context.Courses.FirstAsync(c => c.Code == "PRN211");
-        var prj301 = await context.Courses.FirstAsync(c => c.Code == "PRJ301");
-
-        // Enroll SE students in PRN211 and PRJ301
-        var seStudents = allStudents.Where(s => s.DepartmentId == seDept.Id).ToList();
-        var random = new Random();
-        foreach (var s in seStudents)
-        {
-            if (!await context.Enrollments.AnyAsync(e => e.StudentId == s.Id && e.CourseId == prn211.Id && e.SemesterId == semesterFall.Id))
-                context.Enrollments.Add(new Enrollment { StudentId = s.Id, CourseId = prn211.Id, SemesterId = semesterFall.Id, EnrollmentDate = DateTime.UtcNow });
-            
-            // Give them some grades in Spring
-            if (!await context.Enrollments.AnyAsync(e => e.StudentId == s.Id && e.CourseId == prj301.Id && e.SemesterId == semesterSpring.Id))
-                context.Enrollments.Add(new Enrollment { StudentId = s.Id, CourseId = prj301.Id, SemesterId = semesterSpring.Id, EnrollmentDate = DateTime.UtcNow.AddMonths(-6), Grade = random.Next(50, 100) / 10.0 });
         }
         await context.SaveChangesAsync();
     }
