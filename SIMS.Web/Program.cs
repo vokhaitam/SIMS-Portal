@@ -72,7 +72,7 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddDefaultUI()
     .AddDefaultTokenProviders();
 
-// Add social login providers (Google, Facebook, GitHub, Microsoft - enabled when credentials are configured)
+// Add social login providers (Google, Facebook - enabled when credentials are configured)
 ExternalLoginConfig.Configure(builder.Configuration);
 
 var authBuilder = builder.Services.AddAuthentication();
@@ -102,29 +102,6 @@ if (ExternalLoginConfig.FacebookEnabled)
         options.Scope.Add("email");
         options.Fields.Add("email");
         options.Fields.Add("name");
-    });
-}
-
-if (ExternalLoginConfig.GitHubEnabled)
-{
-    authBuilder.AddGitHub(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:GitHub:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:GitHub:ClientSecret"]!;
-        options.CallbackPath = "/signin-github";
-        options.SaveTokens = true;
-        options.Scope.Add("user:email");
-    });
-}
-
-if (ExternalLoginConfig.MicrosoftEnabled)
-{
-    authBuilder.AddMicrosoftAccount(options =>
-    {
-        options.ClientId = builder.Configuration["Authentication:Microsoft:ClientId"]!;
-        options.ClientSecret = builder.Configuration["Authentication:Microsoft:ClientSecret"]!;
-        options.CallbackPath = "/signin-microsoft";
-        options.SaveTokens = true;
     });
 }
 

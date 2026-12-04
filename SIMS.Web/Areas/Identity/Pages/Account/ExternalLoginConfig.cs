@@ -8,10 +8,8 @@ public static class ExternalLoginConfig
 {
     public static bool GoogleEnabled { get; private set; }
     public static bool FacebookEnabled { get; private set; }
-    public static bool GitHubEnabled { get; private set; }
-    public static bool MicrosoftEnabled { get; private set; }
 
-    public static bool IsEnabled => GoogleEnabled || FacebookEnabled || GitHubEnabled || MicrosoftEnabled;
+    public static bool IsEnabled => GoogleEnabled || FacebookEnabled;
 
     public static string DefaultRole { get; private set; } = "Student";
 
@@ -26,12 +24,6 @@ public static class ExternalLoginConfig
         FacebookEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppId"])
                           && !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppSecret"]);
 
-        GitHubEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientId"])
-                        && !string.IsNullOrWhiteSpace(configuration["Authentication:GitHub:ClientSecret"]);
-
-        MicrosoftEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Microsoft:ClientId"])
-                           && !string.IsNullOrWhiteSpace(configuration["Authentication:Microsoft:ClientSecret"]);
-
         DefaultRole = configuration["Authentication:Google:DefaultRole"] ?? "Student";
 
         var rules = configuration.GetSection("Authentication:Google:RoleRules").Get<Dictionary<string, string>>();
@@ -44,8 +36,6 @@ public static class ExternalLoginConfig
     {
         "google" => GoogleEnabled,
         "facebook" => FacebookEnabled,
-        "github" => GitHubEnabled,
-        "microsoft" => MicrosoftEnabled,
         _ => false
     };
 
