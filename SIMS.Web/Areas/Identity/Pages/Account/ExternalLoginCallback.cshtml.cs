@@ -49,6 +49,16 @@ public class ExternalLoginCallbackModel : PageModel
 
         if (signInResult.Succeeded)
         {
+            var existingUser = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+            if (existingUser != null)
+            {
+                var roleAssigned = await EnsureRoleAndProfileAsync(existingUser, existingUser.Email ?? string.Empty);
+                if (roleAssigned)
+                {
+                    await _signInManager.RefreshSignInAsync(existingUser);
+                }
+            }
+
             _logger.LogInformation("User logged in with {Provider}.", info.LoginProvider);
             return LocalRedirect(SafeReturnUrl(returnUrl));
         }
@@ -79,6 +89,8 @@ public class ExternalLoginCallbackModel : PageModel
         {
             await _userManager.AddLoginAsync(user, info);
         }
+
+        await EnsureRoleAndProfileAsync(user, email);
 
         await _signInManager.SignInAsync(user, isPersistent: false);
         return LocalRedirect(SafeReturnUrl(returnUrl));
@@ -117,11 +129,39 @@ public class ExternalLoginCallbackModel : PageModel
         return user;
     }
 
+    private async Task<bool> EnsureRoleAndProfileAsync(AppUser user, string email)
+    {
+        var roleAssigned = false;
+        var roles = await _userManager.GetRolesAsync(user);
+        if (roles.Count == 0)
+        {
+            var role = ExternalLoginConfig.ResolveRole(email);
+            var roleResult = await _userManager.AddToRoleAsync(user, role);
+            if (roleResult.Succeeded)
+            {
+                roleAssigned = true;
+                roles = new List<string> { role };
+            }
+            else
+            {
+                foreach (var error in roleResult.Errors)
+                    _logger.LogError("AddToRole error for {Email}: {Error}", email, error.Description);
+            }
+        }
+
+        if (roles.Any(r => string.Equals(r, "Student", StringComparison.OrdinalIgnoreCase)))
+        {
+            await EnsureStudentProfileAsync(user);
+        }
+
+        return roleAssigned;
+    }
+
     private async Task EnsureStudentProfileAsync(AppUser user)
     {
-        if (await _db.Students.AnyAsync(s => s.UserId == user.Id)) return;
+        if (await _db.Students.AnyAsync(s => s.UserId == user.Id && !s.IsDeleted)) return;
 
-        var department = await _db.Departments.FirstOrDefaultAsync();
+        var department = await _db.Departments.FirstOrDefaultAsync(d => !d.IsDeleted);
         if (department == null) return;
 
         _db.Students.Add(new Student

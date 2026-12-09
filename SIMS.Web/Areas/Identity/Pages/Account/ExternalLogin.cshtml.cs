@@ -26,7 +26,7 @@ public class ExternalLoginModel : PageModel
             return RedirectToPage("./Login", new { returnUrl });
         }
 
-        var redirectUrl = Url.Page("./ExternalLoginCallback", pageHandler: "OnGetAsync", values: new { returnUrl });
+        var redirectUrl = Url.Page("./ExternalLoginCallback", pageHandler: null, values: new { returnUrl });
         var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return new ChallengeResult(provider, properties);
     }
