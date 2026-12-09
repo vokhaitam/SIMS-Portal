@@ -72,7 +72,7 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     .AddDefaultUI()
     .AddDefaultTokenProviders();
 
-// Add social login providers (Google, Facebook - enabled when credentials are configured)
+// Add social login provider (Google - enabled when credentials are configured)
 ExternalLoginConfig.Configure(builder.Configuration);
 
 var authBuilder = builder.Services.AddAuthentication();
@@ -88,20 +88,6 @@ if (ExternalLoginConfig.GoogleEnabled)
         options.Scope.Clear();
         options.Scope.Add("email");
         options.Scope.Add("profile");
-    });
-}
-
-if (ExternalLoginConfig.FacebookEnabled)
-{
-    authBuilder.AddFacebook(options =>
-    {
-        options.AppId = builder.Configuration["Authentication:Facebook:AppId"]!;
-        options.AppSecret = builder.Configuration["Authentication:Facebook:AppSecret"]!;
-        options.CallbackPath = "/signin-facebook";
-        options.SaveTokens = true;
-        options.Scope.Add("email");
-        options.Fields.Add("email");
-        options.Fields.Add("name");
     });
 }
 

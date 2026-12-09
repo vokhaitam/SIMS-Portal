@@ -7,9 +7,8 @@ namespace SIMS.Web.Areas.Identity.Pages.Account;
 public static class ExternalLoginConfig
 {
     public static bool GoogleEnabled { get; private set; }
-    public static bool FacebookEnabled { get; private set; }
 
-    public static bool IsEnabled => GoogleEnabled || FacebookEnabled;
+    public static bool IsEnabled => GoogleEnabled;
 
     public static string DefaultRole { get; private set; } = "Student";
 
@@ -20,9 +19,6 @@ public static class ExternalLoginConfig
     {
         GoogleEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientId"])
                         && !string.IsNullOrWhiteSpace(configuration["Authentication:Google:ClientSecret"]);
-
-        FacebookEnabled = !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppId"])
-                          && !string.IsNullOrWhiteSpace(configuration["Authentication:Facebook:AppSecret"]);
 
         DefaultRole = configuration["Authentication:Google:DefaultRole"] ?? "Student";
 
@@ -35,7 +31,6 @@ public static class ExternalLoginConfig
     public static bool IsProviderEnabled(string? provider) => provider?.ToLowerInvariant() switch
     {
         "google" => GoogleEnabled,
-        "facebook" => FacebookEnabled,
         _ => false
     };
 

@@ -56,17 +56,10 @@
         </form>
 
         <div class="auth-divider"><span>Hoặc đăng ký nhanh với</span></div>
-        <div class="row g-2 mb-3">
-            <div class="col-6">
-                <a class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Google" asp-route-returnUrl="@Model.ReturnUrl">
-                    <i class="fa-brands fa-google"></i><span>Google</span>
-                </a>
-            </div>
-            <div class="col-6">
-                <a class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Facebook" asp-route-returnUrl="@Model.ReturnUrl">
-                    <i class="fa-brands fa-facebook-f"></i><span>Facebook</span>
-                </a>
-            </div>
+        <div class="mb-3">
+            <a class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2" asp-page="./ExternalLogin" asp-route-provider="Google" asp-route-returnUrl="@Model.ReturnUrl">
+                <i class="fa-brands fa-google"></i><span>Đăng ký nhanh với Google</span>
+            </a>
         </div>
 
         <div class="text-center small text-muted">
